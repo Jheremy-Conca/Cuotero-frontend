@@ -57,25 +57,7 @@ watch(pagina, () => window.scrollTo({ top: 0, behavior: 'smooth' }));
         </li>
       </ul>
 
-      <Pagination
-        v-if="datos.length > POR_PAGINA"
-        v-slot="{ page }"
-        v-model:page="pagina"
-        :total="datos.length"
-        :items-per-page="POR_PAGINA"
-        :sibling-count="0"
-        show-edges
-        class="mt-4"
-      >
-        <PaginationContent v-slot="{ items }">
-          <PaginationPrevious />
-          <template v-for="(item, i) in items" :key="i">
-            <PaginationItem v-if="item.type === 'page'" :value="item.value" :is-active="item.value === page" />
-            <PaginationEllipsis v-else />
-          </template>
-          <PaginationNext />
-        </PaginationContent>
-      </Pagination>
+      <Paginador v-model="pagina" :total="datos.length" :por-pagina="POR_PAGINA" />
     </template>
   </div>
 </template>

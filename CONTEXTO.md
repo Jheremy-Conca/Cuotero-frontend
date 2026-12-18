@@ -1,0 +1,36 @@
+# cuotero-web
+
+Frontend de **Cuotero**: PWA móvil para cobrar ventas a cuotas (Comercial "Flores", Carabayllo).
+Un solo usuario (el dueño), usada de pie, en la calle, con una mano y con mala señal.
+Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`; "hoy" = `hoyLima()`.
+
+## Stack
+- Nuxt 4 en modo SPA (`ssr: false`) + **JavaScript** (no TypeScript: `<script setup>` sin `lang="ts"`).
+- shadcn-vue (estilo new-york) en `app/components/ui/`, convertido a JS a mano (el registro no se usa desde aquí).
+  Para agregar uno: copiar de shadcn-vue, quitar tipos, props con `defineProps({...})`.
+- Tailwind v4 (`app/assets/css/main.css`), reka-ui, `@lucide/vue`.
+- Supabase Auth (email + contraseña) en el navegador; la API recibe el access token.
+- PWA con `@vite-pwa/nuxt` (service worker solo en build). Cloudflare Pages: preset `cloudflare_pages_static`.
+
+## Comandos
+- `npm run dev` — http://localhost:3000 (necesita la API en `NUXT_PUBLIC_API_URL`).
+- `npm test` — pruebas de utilidades puras con `node --test` (formato, cliente de API/cola offline).
+- `npm run build` — `nuxt generate` → `dist/` (SPA estática con service worker).
+- `npm run preview` — sirve `dist/` con wrangler (prueba real de la PWA).
+- `npm run deploy` — build + `wrangler pages deploy`.
+
+## Estructura
+- `app/utils/formato.js` — soles, fechas, patrón de cobro (puro, probado).
+- `app/utils/clienteApi.js` — fetch con token, caché de GET y **cola** de registros sin señal (puro, probado).
+  La cola tiene candado: nunca enviar dos veces a la vez (duplicaría pagos).
+- `app/plugins/supabase.client.js` — `$supabase` y `$api`.
+- `app/composables/` — `useDatos` (GET con copia guardada), `useRegistrar` (POST con cola), `useCola`, `useSesion`, `useFoto`, `useAviso`.
+- Pantallas: `/` cobranza de hoy, `/clientes`, `/clientes/:id`, `/pedidos/:id`, `/pedidos/nuevo`, `/migrar`, `/login`.
+
+## Reglas de UI
+- Registrar un pago: ≤ 3 toques sin contar el monto ("Pagó" → "Registrar S/ X"). No abrir el teclado solo.
+- Botones grandes (`size="lg"`/`"xl"`), listas simples, sin tablas anchas. Probar en 320×568.
+- Estados vacíos y de error claros en español. Sin señal: mostrar lo guardado y encolar pagos/seguimientos.
+- Nunca calcular saldos en el frontend como dato oficial: los da la API (solo previsualizar "saldo después").
+- **NO implementar**: alerta de 3 cuotas, WhatsApp, recibos, roles/multiusuario, mínimo de días entre cobros, intereses.
+- Sin datos ni fotos reales en el repo. Sin secretos (solo `NUXT_PUBLIC_*`, que son públicos).

@@ -79,6 +79,13 @@ async function guardar(otra = false) {
         return;
       }
     }
+    // Cliente nuevo: se crea recién ahora, junto con su primer pedido
+    if (cliente.value.nuevo) {
+      const { nuevo, ...datosCliente } = cliente.value;
+      const c = await enviar('POST', '/clientes', datosCliente, { encolar: false, exito: null });
+      if (!c) return;
+      cliente.value = c; // si el pedido falla, el reintento usa este cliente (no lo duplica)
+    }
     const body = {
       clienteId: cliente.value.id,
       articulo: f.articulo.trim(),

@@ -38,9 +38,10 @@ function textoCobro(v) {
         <Button variant="outline" size="icon" aria-label="Editar cliente" @click="editar = true"><Pencil /></Button>
       </div>
 
-      <Card class="mb-4 gap-1 bg-primary py-4 text-primary-foreground">
+      <!-- La deuda sale de los pedidos activos: sin pedidos no hay nada que mostrar -->
+      <Card v-if="activos.length" class="mb-4 gap-1 bg-primary py-4 text-primary-foreground">
         <CardContent>
-          <p class="text-sm opacity-80">Deuda total</p>
+          <p class="text-sm opacity-80">Deuda total · {{ activos.length }} {{ activos.length === 1 ? 'pedido' : 'pedidos' }}</p>
           <p class="text-3xl font-bold">{{ soles(cli.deudaTotal) }}</p>
         </CardContent>
       </Card>
@@ -51,7 +52,12 @@ function textoCobro(v) {
           <NuxtLink :to="`/pedidos/nuevo?clienteId=${cli.id}`"><Plus /> Pedido</NuxtLink>
         </Button>
       </div>
-      <EstadoVacio v-if="!activos.length" titulo="Sin pedidos activos" class="mb-4" />
+      <EstadoVacio
+        v-if="!activos.length"
+        titulo="Sin pedidos activos"
+        :texto="cerrados.length ? 'No debe nada. Crea un pedido si vuelve a comprar.' : 'Todavía no tiene pedidos. Crea su primer pedido.'"
+        class="mb-4"
+      />
       <div class="mb-6 space-y-2">
         <NuxtLink v-for="v in activos" :key="v.id" :to="`/pedidos/${v.id}`" class="flex items-center gap-3 rounded-xl border bg-card px-4 py-3">
           <div class="min-w-0 flex-1">

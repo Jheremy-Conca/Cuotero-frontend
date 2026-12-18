@@ -1,6 +1,11 @@
 <script setup>
-// Crear o editar un cliente
-const props = defineProps({ cliente: { type: Object, default: null }, nombreInicial: { type: String, default: '' } });
+// Crear o editar un cliente.
+// diferido: no llama a la API; devuelve { ...datos, nuevo: true } para crearlo junto con su primer pedido.
+const props = defineProps({
+  cliente: { type: Object, default: null },
+  nombreInicial: { type: String, default: '' },
+  diferido: Boolean,
+});
 const open = defineModel('open', { type: Boolean, default: false });
 const emit = defineEmits(['guardado']);
 const { enviar } = useRegistrar();
@@ -15,6 +20,11 @@ watch(open, (v) => {
 
 async function guardar() {
   if (!f.nombre.trim()) return;
+  if (props.diferido) {
+    open.value = false;
+    emit('guardado', { ...f, nombre: f.nombre.trim(), nuevo: true });
+    return;
+  }
   enviando.value = true;
   const body = { ...f };
   const r = props.cliente
@@ -32,7 +42,7 @@ async function guardar() {
   <Sheet v-model:open="open">
     <SheetContent>
       <SheetHeader>
-        <SheetTitle>{{ cliente ? 'Editar cliente' : 'Nuevo cliente' }}</SheetTitle>
+        <SheetTitle>{{ cliente && !diferido ? 'Editar cliente' : 'Nuevo cliente' }}</SheetTitle>
         <SheetDescription>Nombre, teléfono y dónde cobrarle.</SheetDescription>
       </SheetHeader>
       <form class="space-y-3 px-4" @submit.prevent="guardar">
@@ -57,7 +67,7 @@ async function guardar() {
           <Textarea id="cli-notas" v-model="f.notas" maxlength="1000" />
         </div>
         <Button type="submit" size="xl" class="w-full" :disabled="enviando || !f.nombre.trim()">
-          {{ enviando ? 'Guardando…' : 'Guardar' }}
+          {{ enviando ? 'Guardando…' : diferido ? 'Listo' : 'Guardar' }}
         </Button>
       </form>
     </SheetContent>

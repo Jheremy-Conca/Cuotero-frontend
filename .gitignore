@@ -1,0 +1,17 @@
+node_modules/
+.nuxt/
+.output/
+.data/
+.nitro/
+.cache/
+dist/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars
+*.jpg
+*.jpeg
+.DS_Store
+logs/
+*.log

@@ -1,5 +1,5 @@
 <script setup>
-// Registrar pago: monto libre (sugerido = cuota), fecha (hoy, editable), nota. Muestra el saldo resultante.
+// Registrar pago: monto libre (sugerido = cuota), fecha visible (hoy, editable), nota opcional. Muestra el saldo resultante.
 const props = defineProps({
   pedido: { type: Object, default: null }, // { ventaId, articulo, saldo, cuotaPactada, cliente }
 });
@@ -30,6 +30,7 @@ const error = computed(() => {
   if (!props.pedido) return '';
   if (valor.value == null || valor.value <= 0) return 'Escribe un monto mayor a 0';
   if (valor.value > props.pedido.saldo) return `No puede ser más que el saldo (${soles(props.pedido.saldo)})`;
+  if (!fecha.value) return 'Elige la fecha del pago';
   if (fecha.value > hoy) return 'La fecha no puede ser futura';
   return '';
 });
@@ -78,6 +79,12 @@ async function registrar() {
           </div>
         </div>
 
+        <div class="space-y-2">
+          <Label for="fecha-pago">Fecha del pago</Label>
+          <Input id="fecha-pago" v-model="fecha" type="date" :max="hoy" />
+          <p v-if="fecha" class="text-xs text-muted-foreground">Pagó {{ fechaRelativa(fecha, hoy) }}</p>
+        </div>
+
         <div class="rounded-lg bg-muted px-3 py-2 text-sm">
           <div class="flex justify-between"><span>Saldo actual</span><span>{{ soles(pedido.saldo) }}</span></div>
           <div class="flex justify-between font-semibold">
@@ -94,18 +101,12 @@ async function registrar() {
         </Button>
 
         <button v-if="!verMas" type="button" class="text-sm font-medium text-primary underline" @click="verMas = true">
-          Cambiar fecha o agregar nota
+          Agregar nota
         </button>
-        <template v-else>
-          <div class="space-y-2">
-            <Label for="fecha-pago">Fecha del pago</Label>
-            <Input id="fecha-pago" v-model="fecha" type="date" :max="hoy" />
-          </div>
-          <div class="space-y-2">
-            <Label for="nota-pago">Nota (opcional)</Label>
-            <Input id="nota-pago" v-model="nota" maxlength="500" />
-          </div>
-        </template>
+        <div v-else class="space-y-2">
+          <Label for="nota-pago">Nota (opcional)</Label>
+          <Input id="nota-pago" v-model="nota" maxlength="500" />
+        </div>
 
       </form>
     </SheetContent>

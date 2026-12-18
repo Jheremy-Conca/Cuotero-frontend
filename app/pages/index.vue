@@ -1,23 +1,25 @@
 <script setup>
 import { PartyPopper, RefreshCw } from '@lucide/vue';
 
-// Cobranza de hoy: atrasados, toca hoy y promesas para hoy (agrupados por cliente)
+// Cobranza de hoy: atrasados, toca hoy, promesas para hoy y próximas promesas (agrupados por cliente)
 const { datos, cargando, error, desdeCache, guardadoEn, recargar } = useDatos('/cobranza/hoy');
 const zona = ref('');
+const lista = (k) => datos.value?.[k] ?? []; // ?? []: copias guardadas de antes no traen proximasPromesas
 
 const zonas = computed(() => {
   if (!datos.value) return [];
-  const todas = [...datos.value.atrasados, ...datos.value.tocaHoy, ...datos.value.promesasHoy].map((g) => g.cliente.zona || 'Sin zona');
+  const todas = ['atrasados', 'tocaHoy', 'promesasHoy', 'proximasPromesas'].flatMap(lista).map((g) => g.cliente.zona || 'Sin zona');
   return [...new Set(todas)].sort();
 });
-const filtrar = (lista) => (zona.value ? lista.filter((g) => (g.cliente.zona || 'Sin zona') === zona.value) : lista);
+const filtrar = (grupos) => (zona.value ? grupos.filter((g) => (g.cliente.zona || 'Sin zona') === zona.value) : grupos);
 
 const secciones = computed(() => {
   if (!datos.value) return [];
   return [
-    { clave: 'atrasado', titulo: 'Atrasados', color: 'text-destructive', grupos: filtrar(datos.value.atrasados) },
-    { clave: 'hoy', titulo: 'Toca hoy', color: 'text-primary', grupos: filtrar(datos.value.tocaHoy) },
-    { clave: 'promesa', titulo: 'Promesas para hoy', color: 'text-warning', grupos: filtrar(datos.value.promesasHoy) },
+    { clave: 'atrasado', titulo: 'Atrasados', corto: 'Atrasados', color: 'text-destructive', grupos: filtrar(lista('atrasados')) },
+    { clave: 'hoy', titulo: 'Toca hoy', corto: 'Toca hoy', color: 'text-primary', grupos: filtrar(lista('tocaHoy')) },
+    { clave: 'promesa', titulo: 'Promesas para hoy', corto: 'Promesas hoy', color: 'text-warning', grupos: filtrar(lista('promesasHoy')) },
+    { clave: 'proxima', titulo: 'Próximas promesas', corto: 'Próximas promesas', color: 'text-sky-700', grupos: filtrar(lista('proximasPromesas')) },
   ];
 });
 // Una sección a la vez (pestañas con los contadores) y paginada: la lista no crece sin fin
@@ -28,16 +30,36 @@ const activa = computed(() => {
   const s = secciones.value;
   return s.find((x) => x.clave === seccion.value && x.grupos.length) ?? s.find((x) => x.grupos.length) ?? null;
 });
-const visibles = computed(() => activa.value?.grupos.slice((pagina.value - 1) * POR_PAGINA, pagina.value * POR_PAGINA) ?? []);
-watch([zona, () => activa.value?.clave], () => (pagina.value = 1));
+
+// Filtro por el último aviso que sigue en pie (lo calcula la API: pedido.aviso)
+const AVISOS = [
+  { valor: 'NO_RESPONDIO', texto: 'No respondió' },
+  { valor: 'SIN_FECHA', texto: 'No pudo, sin fecha' },
+  { valor: 'PROMESA_INCUMPLIDA', texto: 'Promesa incumplida' },
+  { valor: 'NINGUNO', texto: 'Sin aviso' },
+];
+const aviso = ref('');
+const tieneAviso = (g, a) => (a === 'NINGUNO' ? g.pedidos.every((p) => !p.aviso) : g.pedidos.some((p) => p.aviso === a));
+const conFiltroAviso = computed(() => activa.value && activa.value.clave !== 'proxima');
+const avisos = computed(() =>
+  conFiltroAviso.value ? AVISOS.map((x) => ({ ...x, n: activa.value.grupos.filter((g) => tieneAviso(g, x.valor)).length })) : [],
+);
+const filtrados = computed(() => {
+  if (!activa.value) return [];
+  return conFiltroAviso.value && aviso.value ? activa.value.grupos.filter((g) => tieneAviso(g, aviso.value)) : activa.value.grupos;
+});
+const visibles = computed(() => filtrados.value.slice((pagina.value - 1) * POR_PAGINA, pagina.value * POR_PAGINA));
+watch([zona, aviso, () => activa.value?.clave], () => (pagina.value = 1));
 // Si al registrar un pago la página queda vacía, volver a la anterior
 watch(visibles, (v) => {
   if (!v.length && pagina.value > 1) pagina.value -= 1;
 });
 watch(pagina, () => document.getElementById('lista-cobranza')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 
-const total = computed(() => secciones.value.reduce((acc, s) => acc + s.grupos.reduce((a, g) => a + g.totalSugerido, 0), 0));
-const vacio = computed(() => datos.value && secciones.value.every((s) => !s.grupos.length));
+// Lo que se cobra hoy (las próximas promesas no cuentan)
+const deHoy = computed(() => secciones.value.filter((s) => s.clave !== 'proxima'));
+const total = computed(() => deHoy.value.reduce((acc, s) => acc + s.grupos.reduce((a, g) => a + g.totalSugerido, 0), 0));
+const vacio = computed(() => datos.value && deHoy.value.every((s) => !s.grupos.length));
 
 const pedido = ref(null);
 const abrirPago = ref(false);
@@ -73,7 +95,7 @@ function seguimiento(p) {
     </div>
 
     <template v-else-if="datos">
-      <div class="mb-3 grid grid-cols-3 gap-2 text-center" role="tablist" aria-label="Secciones de la cobranza">
+      <div class="mb-3 grid grid-cols-4 gap-1.5 text-center" role="tablist" aria-label="Secciones de la cobranza">
         <button
           v-for="s in secciones"
           :key="s.clave"
@@ -81,12 +103,12 @@ function seguimiento(p) {
           role="tab"
           :aria-selected="activa?.clave === s.clave"
           :disabled="!s.grupos.length"
-          class="rounded-xl border bg-card py-2 transition-colors disabled:opacity-60"
+          class="flex flex-col items-center justify-start rounded-xl border bg-card px-1 py-2 transition-colors disabled:opacity-60"
           :class="activa?.clave === s.clave && 'border-primary ring-2 ring-primary/30'"
           @click="seccion = s.clave"
         >
-          <p class="text-2xl font-bold" :class="s.color">{{ s.grupos.length }}</p>
-          <p class="text-xs text-muted-foreground">{{ s.titulo }}</p>
+          <span class="text-2xl leading-tight font-bold" :class="s.color">{{ s.grupos.length }}</span>
+          <span class="text-[11px] leading-tight text-muted-foreground">{{ s.corto }}</span>
         </button>
       </div>
       <p v-if="total > 0" class="mb-3 text-sm text-muted-foreground">Sugerido por cobrar: <strong class="text-foreground">{{ soles(total) }}</strong></p>
@@ -102,10 +124,30 @@ function seguimiento(p) {
         <h2 class="mb-2 flex items-center gap-2 text-lg font-bold" :class="activa.color">
           {{ activa.titulo }} <Badge variant="secondary">{{ activa.grupos.length }}</Badge>
         </h2>
+        <p v-if="activa.clave === 'proxima'" class="mb-3 text-sm text-muted-foreground">
+          Prometieron pagar más adelante. Aparecerán en "Promesas hoy" el día que dijeron.
+        </p>
+
+        <div v-if="conFiltroAviso" class="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Filtrar por último aviso">
+          <Button size="sm" :variant="aviso === '' ? 'default' : 'outline'" class="rounded-full" @click="aviso = ''">Todos</Button>
+          <Button
+            v-for="x in avisos"
+            :key="x.valor"
+            size="sm"
+            :variant="aviso === x.valor ? 'default' : 'outline'"
+            class="rounded-full"
+            :disabled="!x.n && aviso !== x.valor"
+            @click="aviso = x.valor"
+          >
+            {{ x.texto }} <span class="opacity-70">{{ x.n }}</span>
+          </Button>
+        </div>
+
+        <EstadoVacio v-if="!filtrados.length" titulo="Nadie con ese aviso aquí" texto="Prueba con otro filtro o elige Todos." />
         <div class="space-y-3">
           <FilaCobranza v-for="g in visibles" :key="g.cliente.id" :grupo="g" :tipo="activa.clave" @pagar="pagar" @seguimiento="seguimiento" />
         </div>
-        <Paginador v-model="pagina" :total="activa.grupos.length" :por-pagina="POR_PAGINA" />
+        <Paginador v-model="pagina" :total="filtrados.length" :por-pagina="POR_PAGINA" />
       </section>
     </template>
 

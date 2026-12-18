@@ -5,6 +5,8 @@ import { Phone, MapPin, ChevronRight } from '@lucide/vue';
 const props = defineProps({ grupo: { type: Object, required: true }, tipo: { type: String, required: true } });
 defineEmits(['pagar', 'seguimiento']);
 
+const hoy = hoyLima();
+const fechaPromesa = computed(() => props.grupo.pedidos.map((p) => p.fechaObjetivo).sort()[0]);
 const maxAtraso = computed(() => Math.max(...props.grupo.pedidos.map((p) => p.diasAtraso)));
 const ultimo = computed(() =>
   props.grupo.pedidos.map((p) => p.ultimoSeguimiento).filter(Boolean).sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0],
@@ -27,6 +29,7 @@ const ultimo = computed(() =>
         <p class="text-lg leading-tight font-bold">{{ soles(grupo.totalSugerido) }}</p>
         <Badge v-if="tipo === 'atrasado'" variant="destructive" class="mt-1">{{ textoAtraso(maxAtraso) }}</Badge>
         <Badge v-else-if="tipo === 'promesa'" variant="warning" class="mt-1">Prometió hoy</Badge>
+        <Badge v-else-if="tipo === 'proxima'" variant="outline" class="mt-1 border-sky-700 text-sky-700">Pagará {{ fechaRelativa(fechaPromesa, hoy) }}</Badge>
       </div>
     </CardHeader>
 

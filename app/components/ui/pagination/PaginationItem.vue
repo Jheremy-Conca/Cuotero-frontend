@@ -14,6 +14,7 @@ const props = defineProps({
   <PaginationListItem
     data-slot="pagination-item"
     :value="value"
+    :aria-label="`Página ${value}`"
     :class="cn(buttonVariants({ variant: isActive ? 'outline' : 'ghost', size: 'icon' }), isActive && 'border-primary font-bold', props.class)"
   >
     <slot>{{ value }}</slot>

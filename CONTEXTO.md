@@ -26,9 +26,13 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
 - `app/plugins/supabase.client.js` — `$supabase` y `$api`.
 - `app/composables/` — `useDatos` (GET con copia guardada), `useRegistrar` (POST con cola), `useCola`, `useSesion`, `useFoto`, `useAviso`.
 - `app/utils/lineas.js` — líneas de un pedido (producto del catálogo o texto libre): total, errores, `detalles` para la API (puro, probado).
+- `app/utils/historial.js` — historial del pedido: pagos y productos agregados mezclados, el más reciente primero (puro, probado).
 - Pantallas: `/` cobranza de hoy, `/clientes`, `/clientes/:id`, `/pedidos/:id`, `/pedidos/nuevo`, `/migrar`, `/productos` (registro de productos), `/login`.
 - Pedido nuevo = lista de productos (`LineasPedido` + `BuscadorProducto`); el precio total sigue a la suma hasta que se edita.
   Migrar tarjeta sigue con artículo en texto libre. Productos: solo registro (nombre, categoría, archivar); **sin precio**: el precio varía por cliente y se escribe en cada pedido. **Sin control de stock** por decisión del dueño: no mostrar cantidades ni "almacén/a pedido".
+- "Agregar producto" en la ficha del pedido (`SheetAgregarProducto`): el cliente se lleva otro producto y se suma al mismo pedido.
+  Sube el saldo (lo calcula la API), puede subir la cuota; aparece en el historial de pagos como "+ S/ X · Se agregó: …" y se quita
+  tocándolo (`SheetAgregado`). El `articulo` de la API ya incluye lo agregado; para editar se usa `articuloBase`.
 
 ## Reglas de UI
 - Registrar un pago: ≤ 3 toques sin contar el monto ("Pagó" → "Registrar S/ X"). No abrir el teclado solo.

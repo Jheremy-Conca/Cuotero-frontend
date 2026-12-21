@@ -18,7 +18,7 @@ watch(open, (v) => {
   if (!v) return;
   const x = props.venta;
   Object.assign(f, {
-    articulo: x.articulo,
+    articulo: x.articuloBase ?? x.articulo, // sin los productos agregados después
     cuotaPactada: String(x.cuotaPactada),
     precioTotal: String(x.precioTotal),
     precioContado: x.precioContado != null ? String(x.precioContado) : '',

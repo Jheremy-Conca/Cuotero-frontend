@@ -51,6 +51,13 @@ const lineaCobro = computed(() => {
         <Button variant="outline" size="icon" aria-label="Editar pedido" @click="editar = true"><Pencil /></Button>
       </div>
 
+      <ul v-if="v.detalles?.length > 1 || v.detalles?.[0]?.cantidad > 1" class="mb-4 divide-y overflow-hidden rounded-xl border bg-card text-sm">
+        <li v-for="d in v.detalles" :key="d.id" class="flex items-center justify-between gap-3 px-4 py-2.5">
+          <span class="min-w-0 truncate"><span v-if="d.cantidad > 1" class="font-semibold">{{ d.cantidad }} × </span>{{ d.descripcion }}</span>
+          <span class="shrink-0 text-muted-foreground">{{ soles(d.cantidad * d.precioUnitario) }}</span>
+        </li>
+      </ul>
+
       <Card class="mb-4 gap-2 py-4">
         <CardContent class="space-y-1">
           <div class="flex items-end justify-between">

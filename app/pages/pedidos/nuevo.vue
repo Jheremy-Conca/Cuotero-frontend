@@ -18,7 +18,7 @@ onMounted(async () => {
 <template>
   <div>
     <h1 class="mb-1 text-2xl font-bold">Nuevo pedido</h1>
-    <p class="mb-4 text-sm text-muted-foreground">Una venta a cuotas de un artículo.</p>
+    <p class="mb-4 text-sm text-muted-foreground">Una venta a cuotas: uno o varios productos.</p>
     <NuxtLink to="/migrar" class="mb-5 flex items-center gap-3 rounded-xl border bg-card p-3">
       <History class="size-6 text-primary" />
       <span class="flex-1 text-sm"><strong>¿Es una tarjeta de papel ya empezada?</strong><br>Mígrala con su foto y saldo actual.</span>

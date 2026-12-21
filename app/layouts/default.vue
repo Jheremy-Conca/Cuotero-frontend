@@ -1,5 +1,5 @@
 <script setup>
-import { CalendarCheck, Users, Plus, CloudOff, RefreshCw, LogOut } from '@lucide/vue';
+import { CalendarCheck, Users, Plus, Package, CloudOff, RefreshCw, LogOut } from '@lucide/vue';
 
 const route = useRoute();
 const { salir } = useSesion();
@@ -10,6 +10,7 @@ const tabs = [
   { to: '/', label: 'Cobrar', icono: CalendarCheck, activo: (p) => p === '/' },
   { to: '/clientes', label: 'Clientes', icono: Users, activo: (p) => p.startsWith('/clientes') },
   { to: '/pedidos/nuevo', label: 'Nuevo', icono: Plus, activo: (p) => p.startsWith('/pedidos/nuevo') || p.startsWith('/migrar') },
+  { to: '/stock', label: 'Stock', icono: Package, activo: (p) => p.startsWith('/stock') },
 ];
 
 let enviando = false;

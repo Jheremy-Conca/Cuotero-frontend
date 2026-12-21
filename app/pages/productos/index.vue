@@ -70,11 +70,6 @@ function editar(p) {
                 {{ p.categoria || 'Sin categoría' }}
               </p>
             </div>
-            <div class="text-right">
-              <p v-if="p.precioCuotas != null" class="font-semibold">{{ soles(p.precioCuotas) }}</p>
-              <p v-else class="text-sm text-muted-foreground">Sin precio</p>
-              <p v-if="p.precioContado != null" class="text-xs text-muted-foreground">contado {{ soles(p.precioContado) }}</p>
-            </div>
             <ChevronRight class="size-4 text-muted-foreground" />
           </button>
         </li>

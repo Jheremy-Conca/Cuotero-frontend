@@ -28,7 +28,7 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
 - `app/utils/lineas.js` — líneas de un pedido (producto del catálogo o texto libre): total, errores, `detalles` para la API (puro, probado).
 - Pantallas: `/` cobranza de hoy, `/clientes`, `/clientes/:id`, `/pedidos/:id`, `/pedidos/nuevo`, `/migrar`, `/productos` (registro de productos), `/login`.
 - Pedido nuevo = lista de productos (`LineasPedido` + `BuscadorProducto`); el precio total sigue a la suma hasta que se edita.
-  Migrar tarjeta sigue con artículo en texto libre. Productos: solo registro (nombre, categoría, precios, archivar). **Sin control de stock** por decisión del dueño: no mostrar cantidades ni "almacén/a pedido".
+  Migrar tarjeta sigue con artículo en texto libre. Productos: solo registro (nombre, categoría, archivar); **sin precio**: el precio varía por cliente y se escribe en cada pedido. **Sin control de stock** por decisión del dueño: no mostrar cantidades ni "almacén/a pedido".
 
 ## Reglas de UI
 - Registrar un pago: ≤ 3 toques sin contar el monto ("Pagó" → "Registrar S/ X"). No abrir el teclado solo.

@@ -1,5 +1,5 @@
 <script setup>
-import { ArrowLeft, Pencil, ImageOff, CircleAlert } from '@lucide/vue';
+import { ArrowLeft, Pencil, ImageOff, CircleAlert, PackagePlus } from '@lucide/vue';
 
 const route = useRoute();
 const { datos: v, cargando, error, desdeCache, guardadoEn, recargar } = useDatos(() => `/ventas/${route.params.id}`);
@@ -12,11 +12,20 @@ const corregir = ref(false);
 const corregirTipo = ref('pago');
 const corregirItem = ref(null);
 const verFoto = ref(false);
+const agregar = ref(false);
+const verAgregado = ref(false);
+const agregadoElegido = ref(null);
 
 const pedidoAccion = computed(() => v.value && { ventaId: v.value.id, articulo: v.value.articulo, saldo: v.value.cobro.saldo, cuotaPactada: v.value.cuotaPactada, cliente: v.value.cliente });
 const saldoArranque = computed(() => (v.value ? (v.value.saldoInicial ?? v.value.precioTotal - v.value.inicial) : 0));
-const pagosRecientes = computed(() => [...(v.value?.pagos ?? [])].reverse());
+const historial = computed(() => historialPedido(v.value?.pagos, v.value?.agregados));
+const agregadoTotal = computed(() => totalAgregados(v.value?.agregados));
 const segsRecientes = computed(() => [...(v.value?.seguimientos ?? [])].reverse());
+
+function abrirAgregado(a) {
+  agregadoElegido.value = a;
+  verAgregado.value = true;
+}
 
 function abrirCorregir(tipo, item) {
   corregirTipo.value = tipo;
@@ -78,23 +87,39 @@ const lineaCobro = computed(() => {
         </CardFooter>
       </Card>
 
+      <Button v-if="v.estado !== 'RECOGIDA'" variant="outline" size="lg" class="mb-6 w-full" @click="agregar = true">
+        <PackagePlus /> Agregar producto
+      </Button>
+
       <!-- Como la tarjeta de papel: fecha · cuota · saldo -->
       <h2 class="mb-2 text-lg font-bold">Pagos</h2>
       <div class="mb-1 overflow-hidden rounded-xl border bg-card">
         <div class="grid grid-cols-3 border-b bg-muted px-4 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           <span>Fecha</span><span class="text-right">Cuota</span><span class="text-right">Saldo</span>
         </div>
-        <button
-          v-for="p in pagosRecientes"
-          :key="p.id"
-          class="grid w-full grid-cols-3 items-center border-b px-4 py-2.5 text-left last:border-b-0 active:bg-accent"
-          @click="abrirCorregir('pago', p)"
-        >
-          <span>{{ fechaTarjeta(p.fecha) }}</span>
-          <span class="text-right" :class="p.menorACuota && 'text-warning'">{{ solesCorto(p.monto) }}</span>
-          <span class="text-right font-semibold">{{ solesCorto(p.saldoDespues) }}</span>
-          <span v-if="p.nota" class="col-span-3 text-xs text-muted-foreground">{{ p.nota }}</span>
-        </button>
+        <template v-for="p in historial" :key="`${p.tipo}-${p.id}`">
+          <button
+            v-if="p.tipo === 'pago'"
+            class="grid w-full grid-cols-3 items-center border-b px-4 py-2.5 text-left last:border-b-0 active:bg-accent"
+            @click="abrirCorregir('pago', p)"
+          >
+            <span>{{ fechaTarjeta(p.fecha) }}</span>
+            <span class="text-right" :class="p.menorACuota && 'text-warning'">{{ solesCorto(p.monto) }}</span>
+            <span class="text-right font-semibold">{{ solesCorto(p.saldoDespues) }}</span>
+            <span v-if="p.nota" class="col-span-3 text-xs text-muted-foreground">{{ p.nota }}</span>
+          </button>
+          <!-- Producto agregado: sube el saldo (en la tarjeta: "Saldo cubrecama") -->
+          <button
+            v-else
+            class="grid w-full grid-cols-3 items-center border-b bg-primary/5 px-4 py-2.5 text-left last:border-b-0 active:bg-accent"
+            @click="abrirAgregado(p)"
+          >
+            <span>{{ fechaTarjeta(p.fecha) }}</span>
+            <span class="text-right font-medium text-primary">+ {{ solesCorto(p.monto) }}</span>
+            <span class="text-right font-semibold">{{ solesCorto(p.saldoDespues) }}</span>
+            <span class="col-span-3 text-xs text-primary">Se agregó: <span v-if="p.cantidad > 1">{{ p.cantidad }} × </span>{{ p.descripcion }}</span>
+          </button>
+        </template>
         <div class="grid grid-cols-3 px-4 py-2.5 text-sm text-muted-foreground">
           <span>{{ fechaTarjeta(v.fechaVenta) }}</span>
           <span class="text-right">{{ v.saldoInicial != null ? 'migrada' : v.inicial ? `inicial ${solesCorto(v.inicial)}` : 'venta' }}</span>
@@ -102,7 +127,8 @@ const lineaCobro = computed(() => {
         </div>
       </div>
       <p class="mb-6 text-xs text-muted-foreground">
-        Precio total {{ soles(v.precioTotal) }}<span v-if="v.precioContado"> · contado {{ soles(v.precioContado) }}</span>. Toca un pago para corregirlo.
+        Precio total {{ soles(v.precioTotal) }}<span v-if="v.precioContado"> · contado {{ soles(v.precioContado) }}</span><span v-if="agregadoTotal">
+        · agregados {{ soles(agregadoTotal) }}</span>. Toca un pago para corregirlo.
       </p>
 
       <h2 class="mb-2 text-lg font-bold">Seguimientos</h2>
@@ -128,6 +154,8 @@ const lineaCobro = computed(() => {
       <SheetPago v-model:open="abrirPago" :pedido="pedidoAccion" @registrado="recargar" />
       <SheetSeguimiento v-model:open="abrirSeg" :pedido="pedidoAccion" @registrado="recargar" />
       <SheetEditarPedido v-model:open="editar" :venta="v" @guardado="recargar" />
+      <SheetAgregarProducto v-model:open="agregar" :venta="v" @guardado="recargar" />
+      <SheetAgregado v-model:open="verAgregado" :item="agregadoElegido" @guardado="recargar" />
       <SheetCorregir v-model:open="corregir" :tipo="corregirTipo" :item="corregirItem" @guardado="recargar" />
 
       <Sheet v-model:open="verFoto">

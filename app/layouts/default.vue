@@ -10,7 +10,7 @@ const tabs = [
   { to: '/', label: 'Cobrar', icono: CalendarCheck, activo: (p) => p === '/' },
   { to: '/clientes', label: 'Clientes', icono: Users, activo: (p) => p.startsWith('/clientes') },
   { to: '/pedidos/nuevo', label: 'Nuevo', icono: Plus, activo: (p) => p.startsWith('/pedidos/nuevo') || p.startsWith('/migrar') },
-  { to: '/stock', label: 'Stock', icono: Package, activo: (p) => p.startsWith('/stock') },
+  { to: '/productos', label: 'Productos', icono: Package, activo: (p) => p.startsWith('/productos') },
 ];
 
 let enviando = false;

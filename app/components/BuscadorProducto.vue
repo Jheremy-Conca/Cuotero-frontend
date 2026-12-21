@@ -71,7 +71,7 @@ function alCatalogo() {
             <div class="min-w-0 flex-1">
               <p class="line-clamp-2 font-medium leading-snug">{{ p.nombre }}</p>
               <p class="truncate text-sm text-muted-foreground">
-                {{ p.precioCuotas != null ? soles(p.precioCuotas) : 'Sin precio' }}<span v-if="p.categoria"> · {{ p.categoria }}</span><span v-if="!p.controlaStock"> · a pedido</span>
+                {{ p.precioCuotas != null ? soles(p.precioCuotas) : 'Sin precio' }}<span v-if="p.categoria"> · {{ p.categoria }}</span>
               </p>
             </div>
           </ComboboxItem>

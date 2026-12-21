@@ -9,7 +9,7 @@ const emit = defineEmits(['guardado']);
 const { enviar } = useRegistrar();
 const aviso = useAviso();
 
-const f = reactive({ nombre: '', categoria: '', precioCuotas: '', precioContado: '', controlaStock: true });
+const f = reactive({ nombre: '', categoria: '', precioCuotas: '', precioContado: '' });
 const enviando = ref(false);
 const intentado = ref(false);
 
@@ -22,7 +22,6 @@ watch(open, (v) => {
     categoria: p?.categoria ?? '',
     precioCuotas: p?.precioCuotas != null ? String(p.precioCuotas) : '',
     precioContado: p?.precioContado != null ? String(p.precioContado) : '',
-    controlaStock: p?.controlaStock ?? true,
   });
 });
 
@@ -43,7 +42,6 @@ async function guardar() {
     categoria: f.categoria.trim() || null,
     precioCuotas: f.precioCuotas ? leerMonto(f.precioCuotas) : null,
     precioContado: f.precioContado ? leerMonto(f.precioContado) : null,
-    controlaStock: f.controlaStock,
   };
   enviando.value = true;
   const r = props.producto
@@ -96,14 +94,6 @@ async function cambiarActivo() {
             <Input id="prod-contado" v-model="f.precioContado" inputmode="decimal" placeholder="Opcional" :aria-invalid="!!err('precioContado')" />
             <p v-if="err('precioContado')" class="text-sm text-destructive">{{ errores.precioContado }}</p>
           </div>
-        </div>
-        <div class="space-y-1.5">
-          <Label>¿Cómo lo vendes?</Label>
-          <div class="grid grid-cols-2 gap-2">
-            <Button type="button" :variant="f.controlaStock ? 'default' : 'outline'" @click="f.controlaStock = true">De almacén</Button>
-            <Button type="button" :variant="!f.controlaStock ? 'default' : 'outline'" @click="f.controlaStock = false">Hecho a pedido</Button>
-          </div>
-          <p class="text-xs text-muted-foreground">Lo hecho a pedido no llevará control de stock.</p>
         </div>
         <Button type="submit" size="xl" class="w-full" :disabled="enviando">{{ enviando ? 'Guardando…' : 'Guardar' }}</Button>
         <Button v-if="producto" type="button" variant="ghost" class="w-full" :disabled="enviando" @click="cambiarActivo">

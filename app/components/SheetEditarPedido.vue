@@ -9,6 +9,10 @@ const f = reactive({});
 const patron = ref({});
 const enviando = ref(false);
 const migrada = computed(() => props.venta.saldoInicial != null);
+const conLineas = computed(() => !!props.venta.detalles?.length);
+const lineas = ref([]);
+const lineasOriginales = ref('');
+const intentado = ref(false);
 
 watch(open, (v) => {
   if (!v) return;
@@ -25,7 +29,13 @@ watch(open, (v) => {
     notas: x.notas ?? '',
   });
   patron.value = { frecuencia: x.frecuencia, diaSemana: x.diaSemana, diasMes: [...x.diasMes] };
+  lineas.value = lineasDesdeDetalles(x.detalles ?? []);
+  lineasOriginales.value = JSON.stringify(detallesParaApi(lineas.value));
+  intentado.value = false;
 });
+// solo se mandan las líneas si cambiaron (así no se reescriben en cada edición)
+const lineasCambiaron = computed(() => JSON.stringify(detallesParaApi(lineas.value)) !== lineasOriginales.value);
+const sumaLineas = computed(() => totalLineas(lineas.value));
 
 const estados = computed(() =>
   props.venta.estado === 'PAGADA'
@@ -37,8 +47,10 @@ async function guardar() {
   const cuota = leerMonto(f.cuotaPactada);
   const total = leerMonto(f.precioTotal);
   if (!cuota || !total) return useAviso().error('Revisa la cuota y el precio total');
+  intentado.value = true;
+  if (conLineas.value && erroresLineas(lineas.value).some(Boolean)) return useAviso().error('Completa los productos');
   const cambios = {
-    articulo: f.articulo,
+    ...(conLineas.value ? lineasCambiaron.value && { detalles: detallesParaApi(lineas.value) } : { articulo: f.articulo }),
     cuotaPactada: cuota,
     precioTotal: total,
     precioContado: f.precioContado ? leerMonto(f.precioContado) : null,
@@ -82,7 +94,11 @@ async function guardar() {
           <Label>Día de cobro</Label>
           <SelectorPatron v-model="patron" />
         </div>
-        <div class="space-y-1.5">
+        <div v-if="conLineas" class="space-y-1.5">
+          <Label>Productos</Label>
+          <LineasPedido v-model="lineas" :intentado="intentado" />
+        </div>
+        <div v-else class="space-y-1.5">
           <Label for="ed-art">Artículo</Label>
           <Input id="ed-art" v-model="f.articulo" maxlength="200" />
         </div>
@@ -90,6 +106,9 @@ async function guardar() {
           <div class="space-y-1.5">
             <Label for="ed-total">Precio total</Label>
             <Input id="ed-total" v-model="f.precioTotal" inputmode="decimal" />
+            <button v-if="conLineas && sumaLineas && sumaLineas !== leerMonto(f.precioTotal)" type="button" class="text-left text-xs text-primary" @click="f.precioTotal = String(sumaLineas)">
+              Suma de productos {{ soles(sumaLineas) }} · usar
+            </button>
           </div>
           <div class="space-y-1.5">
             <Label for="ed-contado">Precio contado</Label>

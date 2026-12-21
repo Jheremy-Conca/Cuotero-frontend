@@ -25,6 +25,17 @@ function vacio() {
 const cliente = ref(props.clienteInicial);
 watch(() => props.clienteInicial, (c) => c && (cliente.value = c));
 const f = reactive(vacio());
+// Pedido nuevo: lista de productos. Migrar tarjeta: artículo en texto libre, como en el papel.
+const lineas = ref([lineaVacia()]);
+const sumaLineas = computed(() => totalLineas(lineas.value));
+const totalEditado = ref(false); // el precio total sigue a la suma hasta que el usuario lo cambie
+watch(sumaLineas, (t) => {
+  if (!props.migrar && !totalEditado.value) f.precioTotal = t ? String(t) : '';
+});
+function editarTotal(valor) {
+  f.precioTotal = valor;
+  totalEditado.value = leerMonto(valor) !== sumaLineas.value;
+}
 const patron = ref({ frecuencia: 'SEMANAL', diaSemana: diaSemanaIso(hoy), diasMes: [] });
 const foto = ref(null); // File
 const fotoVista = ref('');
@@ -43,7 +54,8 @@ const errores = computed(() => {
   const e = {};
   const total = leerMonto(f.precioTotal);
   if (!cliente.value) e.cliente = 'Elige o crea el cliente';
-  if (!f.articulo.trim()) e.articulo = 'Escribe el artículo (uno por pedido)';
+  if (props.migrar && !f.articulo.trim()) e.articulo = 'Escribe el artículo';
+  if (!props.migrar && erroresLineas(lineas.value).some(Boolean)) e.lineas = 'Completa los productos';
   if (!total) e.precioTotal = 'Precio total mayor a 0';
   if (!leerMonto(f.cuotaPactada)) e.cuotaPactada = 'Cuota mayor a 0';
   if (!f.fechaVenta) e.fechaVenta = 'Fecha de la venta';
@@ -88,7 +100,7 @@ async function guardar(otra = false) {
     }
     const body = {
       clienteId: cliente.value.id,
-      articulo: f.articulo.trim(),
+      ...(props.migrar ? { articulo: f.articulo.trim() } : { detalles: detallesParaApi(lineas.value) }),
       precioTotal: leerMonto(f.precioTotal),
       precioContado: f.precioContado ? leerMonto(f.precioContado) : null,
       inicial: f.inicial ? leerMonto(f.inicial) : 0,
@@ -105,6 +117,8 @@ async function guardar(otra = false) {
     if (otra) {
       // Misma tarjeta con otro artículo, o la siguiente tarjeta: se conserva el cliente y el patrón
       Object.assign(f, vacio(), { fechaVenta: f.fechaVenta });
+      lineas.value = [lineaVacia()];
+      totalEditado.value = false;
       foto.value = null;
       fotoVista.value = '';
       intentado.value = false;
@@ -144,17 +158,24 @@ const err = (k) => intentado.value && errores.value[k];
       <p v-if="err('cliente')" class="text-sm text-destructive">{{ errores.cliente }}</p>
     </section>
 
-    <section class="space-y-1.5">
+    <section v-if="migrar" class="space-y-1.5">
       <Label for="p-art">Artículo</Label>
       <Input id="p-art" v-model="f.articulo" maxlength="200" placeholder="Ej. Ropero niño 2 puertas" :aria-invalid="!!err('articulo')" />
       <p v-if="err('articulo')" class="text-sm text-destructive">{{ errores.articulo }}</p>
+    </section>
+    <section v-else class="space-y-2">
+      <Label>Productos</Label>
+      <LineasPedido v-model="lineas" :intentado="intentado" />
     </section>
 
     <section class="grid grid-cols-2 gap-3">
       <div class="space-y-1.5">
         <Label for="p-total">Precio total (S/)</Label>
-        <Input id="p-total" v-model="f.precioTotal" inputmode="decimal" :aria-invalid="!!err('precioTotal')" />
+        <Input id="p-total" :model-value="f.precioTotal" inputmode="decimal" :aria-invalid="!!err('precioTotal')" @update:model-value="editarTotal" />
         <p v-if="err('precioTotal')" class="text-sm text-destructive">{{ errores.precioTotal }}</p>
+        <button v-else-if="!migrar && totalEditado && sumaLineas" type="button" class="text-left text-xs text-primary" @click="editarTotal(String(sumaLineas))">
+          Suma de productos {{ soles(sumaLineas) }} · usar
+        </button>
       </div>
       <div class="space-y-1.5">
         <Label for="p-cuota">Cuota (S/)</Label>

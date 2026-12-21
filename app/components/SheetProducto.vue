@@ -1,5 +1,5 @@
 <script setup>
-// Crear o editar un producto del catálogo. Archivar en vez de borrar (los pedidos viejos lo siguen usando).
+// Crear o editar un producto del catálogo (solo nombre y categoría: el precio se pacta en cada pedido). Archivar en vez de borrar (los pedidos viejos lo siguen usando).
 const props = defineProps({
   producto: { type: Object, default: null },
   nombreInicial: { type: String, default: '' },
@@ -9,7 +9,7 @@ const emit = defineEmits(['guardado']);
 const { enviar } = useRegistrar();
 const aviso = useAviso();
 
-const f = reactive({ nombre: '', categoria: '', precioCuotas: '', precioContado: '' });
+const f = reactive({ nombre: '', categoria: '' });
 const enviando = ref(false);
 const intentado = ref(false);
 
@@ -20,16 +20,12 @@ watch(open, (v) => {
   Object.assign(f, {
     nombre: p?.nombre ?? props.nombreInicial,
     categoria: p?.categoria ?? '',
-    precioCuotas: p?.precioCuotas != null ? String(p.precioCuotas) : '',
-    precioContado: p?.precioContado != null ? String(p.precioContado) : '',
   });
 });
 
 const errores = computed(() => {
   const e = {};
   if (f.nombre.trim().length < 2) e.nombre = 'Escribe el nombre (mínimo 2 letras)';
-  if (f.precioCuotas && !leerMonto(f.precioCuotas)) e.precioCuotas = 'Monto inválido';
-  if (f.precioContado && !leerMonto(f.precioContado)) e.precioContado = 'Monto inválido';
   return e;
 });
 const err = (k) => intentado.value && errores.value[k];
@@ -40,8 +36,6 @@ async function guardar() {
   const body = {
     nombre: f.nombre.trim(),
     categoria: f.categoria.trim() || null,
-    precioCuotas: f.precioCuotas ? leerMonto(f.precioCuotas) : null,
-    precioContado: f.precioContado ? leerMonto(f.precioContado) : null,
   };
   enviando.value = true;
   const r = props.producto
@@ -71,7 +65,7 @@ async function cambiarActivo() {
     <SheetContent>
       <SheetHeader>
         <SheetTitle>{{ producto ? 'Editar producto' : 'Nuevo producto' }}</SheetTitle>
-        <SheetDescription>Lo que vendes, con su precio a cuotas.</SheetDescription>
+        <SheetDescription>Lo que vendes. El precio lo pones en cada pedido.</SheetDescription>
       </SheetHeader>
       <form class="space-y-3 px-4" @submit.prevent="guardar">
         <div class="space-y-1.5">
@@ -82,18 +76,6 @@ async function cambiarActivo() {
         <div class="space-y-1.5">
           <Label for="prod-cat">Categoría</Label>
           <Input id="prod-cat" v-model="f.categoria" maxlength="60" placeholder="Ej. Roperos, Colchones" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="space-y-1.5">
-            <Label for="prod-cuotas">Precio a cuotas</Label>
-            <Input id="prod-cuotas" v-model="f.precioCuotas" inputmode="decimal" placeholder="Opcional" :aria-invalid="!!err('precioCuotas')" />
-            <p v-if="err('precioCuotas')" class="text-sm text-destructive">{{ errores.precioCuotas }}</p>
-          </div>
-          <div class="space-y-1.5">
-            <Label for="prod-contado">Precio contado</Label>
-            <Input id="prod-contado" v-model="f.precioContado" inputmode="decimal" placeholder="Opcional" :aria-invalid="!!err('precioContado')" />
-            <p v-if="err('precioContado')" class="text-sm text-destructive">{{ errores.precioContado }}</p>
-          </div>
         </div>
         <Button type="submit" size="xl" class="w-full" :disabled="enviando">{{ enviando ? 'Guardando…' : 'Guardar' }}</Button>
         <Button v-if="producto" type="button" variant="ghost" class="w-full" :disabled="enviando" @click="cambiarActivo">

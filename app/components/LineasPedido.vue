@@ -11,7 +11,6 @@ function elegir(l, p) {
   l.producto = p;
   l.libre = false;
   l.descripcion = '';
-  if (!l.precio && p.precioCuotas != null) l.precio = String(p.precioCuotas);
 }
 function libre(l, texto) {
   l.producto = null;

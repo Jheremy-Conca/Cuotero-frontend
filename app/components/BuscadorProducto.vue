@@ -70,9 +70,7 @@ function alCatalogo() {
           <ComboboxItem v-for="p in resultados" :key="p.id" :value="p" :text-value="p.nombre">
             <div class="min-w-0 flex-1">
               <p class="line-clamp-2 font-medium leading-snug">{{ p.nombre }}</p>
-              <p class="truncate text-sm text-muted-foreground">
-                {{ p.precioCuotas != null ? soles(p.precioCuotas) : 'Sin precio' }}<span v-if="p.categoria"> · {{ p.categoria }}</span>
-              </p>
+              <p v-if="p.categoria" class="truncate text-sm text-muted-foreground">{{ p.categoria }}</p>
             </div>
           </ComboboxItem>
           <p v-if="!resultados.length" class="px-3 py-3 text-center text-sm text-muted-foreground">No hay productos con “{{ q.trim() }}”</p>

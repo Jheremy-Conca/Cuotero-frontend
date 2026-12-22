@@ -31,8 +31,8 @@ test('crearXlsx arma un zip con las hojas, montos, fechas y textos', () => {
 test('hojasRespaldo arma las 7 hojas con textos en español', () => {
   const r = {
     fecha: '2026-12-22',
-    resumen: { clientes: 1, pedidos: 1, pedidosActivos: 1, deudaTotal: 640, totalCobrado: 50, atrasados: 0 },
-    clientes: [{ id: 1, nombre: 'Ana Inventada', telefono: null, direccion: null, zona: 'Zona A', notas: null, pedidosActivos: 1, deuda: 640 }],
+    resumen: { clientes: 1, pedidos: 1, pedidosActivos: 1, totalVendido: 690, totalPagado: 50, deudaTotal: 640, totalCobrado: 50, atrasados: 0 },
+    clientes: [{ id: 1, nombre: 'Ana Inventada', telefono: null, direccion: null, zona: 'Zona A', notas: null, pedidos: 1, pedidosActivos: 1, articulos: 'Mesa demo + Cubrecama', totalComprado: 690, pagado: 50, deuda: 640, cuota: 50, ultimoPago: '2026-12-11', montoUltimoPago: 50, proximoCobro: '2026-12-18', diasAtraso: 4 }],
     pedidos: [{ id: 3, cliente: 'Ana Inventada', articulo: 'Mesa demo', articuloCompleto: 'Mesa demo + Cubrecama', fechaVenta: '2026-12-04', precioTotal: 600, precioContado: null, inicial: 0, saldoInicial: null, agregado: 90, pagado: 50, saldo: 640, cuotaPactada: 50, frecuencia: 'SEMANAL', diaSemana: 5, diasMes: [], primerCobro: '2026-12-11', proximoCobro: '2026-12-18', diasAtraso: 4, estado: 'ACTIVA', notas: null }],
     pagos: [{ id: 1, pedidoId: 3, cliente: 'Ana Inventada', articulo: 'Mesa demo', fecha: '2026-12-11', monto: 50, nota: null }],
     agregados: [],
@@ -42,6 +42,9 @@ test('hojasRespaldo arma las 7 hojas con textos en español', () => {
   const hojas = hojasRespaldo(r);
   assert.deepEqual(hojas.map((h) => h.nombre), ['Resumen', 'Clientes', 'Pedidos', 'Pagos', 'Agregados', 'Seguimientos', 'Productos']);
   for (const h of hojas) for (const f of h.filas) assert.equal(f.length, h.columnas.length, h.nombre);
+  const c = hojas[1].filas[0];
+  assert.deepEqual(c.slice(5, 14), ['Mesa demo + Cubrecama', 690, 50, 640, 50, '2026-12-11', 50, '2026-12-18', 4]);
+  assert.ok(hojas[0].filas.some(([dato, valor]) => dato === 'Ya pagado (S/)' && valor === 50));
   const p = hojas[2].filas[0];
   assert.equal(p[3], 'Mesa demo + Cubrecama');
   assert.equal(p[13], 'Viernes (semanal)');

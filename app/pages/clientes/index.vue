@@ -59,5 +59,7 @@ watch(pagina, () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
       <Paginador v-model="pagina" :total="datos.length" :por-pagina="POR_PAGINA" />
     </template>
+
+    <BotonRespaldo v-if="!q" class="mt-6" />
   </div>
 </template>

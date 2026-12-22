@@ -22,10 +22,20 @@ test('crearXlsx arma un zip con las hojas, montos, fechas y textos', () => {
   assert.match(libro, /name="Pagos" sheetId="1"/);
   assert.match(libro, /name="Pagos \(2\)" sheetId="2"/); // nombres de hoja únicos
   const hoja = strFromU8(zip['xl/worksheets/sheet1.xml']);
-  assert.match(hoja, /<c r="A2" s="3"><v>46378<\/v><\/c>/);
-  assert.match(hoja, /<c r="B2" t="inlineStr"><is><t xml:space="preserve">Ana &amp; Co<\/t><\/is><\/c>/);
-  assert.match(hoja, /<c r="C2" s="2"><v>50.5<\/v><\/c>/);
-  assert.match(hoja, /<row r="3"><c r="A3" s="3"><v>46379<\/v><\/c><c r="C3"/); // celda vacía se omite
+  const estilos = strFromU8(zip['xl/styles.xml']);
+  const xfs = [...estilos.match(/<cellXfs[^>]*>(.*)<\/cellXfs>/)[1].matchAll(/<xf [^>]*>/g)].map((m) => m[0]);
+  const xf = (ref) => xfs[Number(hoja.match(new RegExp(`<c r="${ref}" s="(\\d+)"`))[1])];
+  assert.match(hoja, /<c r="A2" s="\d+"><v>46378<\/v><\/c>/);
+  assert.match(xf('A2'), /numFmtId="164"/); // fecha dd/mm/yyyy
+  assert.match(hoja, /<c r="B2" s="\d+" t="inlineStr"><is><t xml:space="preserve">Ana &amp; Co<\/t><\/is><\/c>/);
+  assert.match(hoja, /<c r="C2" s="\d+"><v>50.5<\/v><\/c>/);
+  assert.match(xf('C2'), /numFmtId="4"/); // soles con 2 decimales
+  assert.match(xf('A3'), /fillId="3"/); // fila alterna con color
+  assert.match(hoja, /<c r="B3" s="\d+"\/>/); // celda vacía: sin valor, pero con borde y color
+  assert.match(hoja, /<autoFilter ref="A1:C3"\/>/);
+  assert.match(hoja, /state="frozen"/);
+  assert.match(estilos, /FF1F5E3B/); // encabezado verde
+  assert.match(libro, /<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'Pagos'!\$A\$1:\$C\$3<\/definedName>/);
 });
 
 test('hojasRespaldo arma las 7 hojas con textos en español', () => {
@@ -41,10 +51,13 @@ test('hojasRespaldo arma las 7 hojas con textos en español', () => {
   };
   const hojas = hojasRespaldo(r);
   assert.deepEqual(hojas.map((h) => h.nombre), ['Resumen', 'Clientes', 'Pedidos', 'Pagos', 'Agregados', 'Seguimientos', 'Productos']);
+  assert.equal(hojas.findIndex((h) => h.activa), 1); // abre en Clientes
+  const libro = strFromU8(unzipSync(crearXlsx(hojas))['xl/workbook.xml']);
+  assert.match(libro, /<workbookView activeTab="1"\/>/);
   for (const h of hojas) for (const f of h.filas) assert.equal(f.length, h.columnas.length, h.nombre);
   const c = hojas[1].filas[0];
   assert.deepEqual(c.slice(5, 14), ['Mesa demo + Cubrecama', 690, 50, 640, 50, '2026-12-11', 50, '2026-12-18', 4]);
-  assert.ok(hojas[0].filas.some(([dato, valor]) => dato === 'Ya pagado (S/)' && valor === 50));
+  assert.ok(hojas[0].filas.some(([dato, valor]) => dato === 'Ya pagado (S/)' && valor.v === 50 && valor.tipo === 'soles'));
   const p = hojas[2].filas[0];
   assert.equal(p[3], 'Mesa demo + Cubrecama');
   assert.equal(p[13], 'Viernes (semanal)');

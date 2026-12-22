@@ -27,6 +27,9 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
 - `app/composables/` — `useDatos` (GET con copia guardada), `useRegistrar` (POST con cola), `useCola`, `useSesion`, `useFoto`, `useAviso`.
 - `app/utils/lineas.js` — líneas de un pedido (producto del catálogo o texto libre): total, errores, `detalles` para la API (puro, probado).
 - `app/utils/historial.js` — historial del pedido: pagos y productos agregados mezclados, el más reciente primero (puro, probado).
+- `app/utils/excel.js` — arma un .xlsx en el navegador (zip con `fflate`; fechas y montos con formato) (puro, probado).
+  `app/utils/respaldo.js` — hojas del respaldo a partir de `GET /respaldo`. Botón `BotonRespaldo` al final de `/clientes`
+  ("Descargar Excel"): pide datos frescos (sin caché) y carga el generador solo al tocarlo.
 - Pantallas: `/` cobranza de hoy, `/clientes`, `/clientes/:id`, `/pedidos/:id`, `/pedidos/nuevo`, `/migrar`, `/productos` (registro de productos), `/login`.
 - Pedido nuevo = lista de productos (`LineasPedido` + `BuscadorProducto`); el precio total sigue a la suma hasta que se edita.
   Migrar tarjeta sigue con artículo en texto libre. Productos: solo registro (nombre, categoría, archivar); **sin precio**: el precio varía por cliente y se escribe en cada pedido. **Sin control de stock** por decisión del dueño: no mostrar cantidades ni "almacén/a pedido".

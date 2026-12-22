@@ -28,6 +28,8 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
 - `app/utils/lineas.js` — líneas de un pedido (producto del catálogo o texto libre): total, errores, `detalles` para la API (puro, probado).
 - `app/utils/historial.js` — historial del pedido: pagos y productos agregados mezclados, el más reciente primero (puro, probado).
 - `app/utils/excel.js` — arma un .xlsx en el navegador (zip con `fflate`; fechas y montos con formato) (puro, probado).
+  Diseño: encabezado verde de la app con filtros, filas alternas, bordes suaves; resaltes por columna o celda
+  (`debe` ámbar/rojo, `pagado` verde, `alerta` rojo si > 0); `fijarColumnas`, `color` de pestaña y `activa` (hoja que abre).
   `app/utils/respaldo.js` — hojas del respaldo a partir de `GET /respaldo`. Botón `BotonRespaldo` al final de `/clientes`
   ("Descargar Excel"): pide datos frescos (sin caché) y carga el generador solo al tocarlo.
   La hoja "Clientes" es el control por cliente: qué debe, compró, ya pagó, debe, cuota, último pago, próximo cobro, atraso.

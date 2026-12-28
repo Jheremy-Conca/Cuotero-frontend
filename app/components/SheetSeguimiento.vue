@@ -5,7 +5,7 @@ const open = defineModel('open', { type: Boolean, default: false });
 const emit = defineEmits(['registrado']);
 const { enviar } = useRegistrar();
 
-const hoy = hoyLima();
+const hoy = useHoy();
 const resultado = ref('');
 const fechaPromesa = ref('');
 const nota = ref('');
@@ -26,20 +26,22 @@ const opciones = [
 ];
 const rapidas = computed(() => {
   const xs = [
-    { t: 'Mañana', f: sumarDias(hoy, 1) },
-    { t: 'Pasado', f: sumarDias(hoy, 2) },
-    { t: 'Sábado', f: proximoDiaSemana(hoy, 6) },
-    { t: 'Lunes', f: proximoDiaSemana(hoy, 1) },
-    { t: 'En 1 semana', f: sumarDias(hoy, 7) },
+    { t: 'Mañana', f: sumarDias(hoy.value, 1) },
+    { t: 'Pasado', f: sumarDias(hoy.value, 2) },
+    { t: 'Sábado', f: proximoDiaSemana(hoy.value, 6) },
+    { t: 'Lunes', f: proximoDiaSemana(hoy.value, 1) },
+    { t: 'En 1 semana', f: sumarDias(hoy.value, 7) },
   ];
   return xs.filter((x, i) => xs.findIndex((y) => y.f === x.f) === i); // sin fechas repetidas
 });
 
+const maxPromesa = computed(() => sumarDias(hoy.value, 90)); // igual que la API
 const error = computed(() => {
   if (!resultado.value) return 'Elige qué pasó';
   if (resultado.value === 'PROMETIO_PAGO') {
     if (!fechaPromesa.value) return 'Elige la fecha prometida';
-    if (fechaPromesa.value < hoy) return 'La fecha prometida no puede ser pasada';
+    if (fechaPromesa.value < hoy.value) return 'La fecha prometida no puede ser pasada';
+    if (fechaPromesa.value > maxPromesa.value) return 'La fecha prometida no puede pasar de 3 meses';
   }
   return '';
 });
@@ -51,10 +53,10 @@ async function registrar() {
   const r = await enviar(
     'POST',
     `/ventas/${props.pedido.ventaId}/seguimientos`,
-    { resultado: resultado.value, fecha: hoy, fechaPromesa: promesa ? fechaPromesa.value : null, nota: nota.value || null },
+    { resultado: resultado.value, fecha: hoy.value, fechaPromesa: promesa ? fechaPromesa.value : null, nota: nota.value || null },
     {
       descripcion: `Seguimiento de ${props.pedido.cliente?.nombre ?? ''}`,
-      exito: promesa ? `Anotado: pagará ${fechaRelativa(fechaPromesa.value, hoy)}` : 'Seguimiento anotado',
+      exito: promesa ? `Anotado: pagará ${fechaRelativa(fechaPromesa.value, hoy.value)}` : 'Seguimiento anotado',
     },
   );
   enviando.value = false;
@@ -103,7 +105,8 @@ async function registrar() {
               {{ r.t }} {{ fechaCorta(r.f) }}
             </Button>
           </div>
-          <Input id="fecha-promesa" v-model="fechaPromesa" type="date" :min="hoy" />
+          <Input id="fecha-promesa" v-model="fechaPromesa" type="date" :min="hoy" :max="maxPromesa" />
+          <p v-if="error && fechaPromesa" class="text-sm font-medium text-destructive">{{ error }}</p>
         </div>
 
         <div class="space-y-2">

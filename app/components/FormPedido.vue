@@ -7,7 +7,7 @@ const emit = defineEmits(['creado']);
 const { enviar } = useRegistrar();
 const { subir } = useFoto();
 const aviso = useAviso();
-const hoy = hoyLima();
+const hoy = useHoy();
 
 function vacio() {
   return {
@@ -16,7 +16,7 @@ function vacio() {
     precioContado: '',
     inicial: '',
     cuotaPactada: '',
-    fechaVenta: props.migrar ? '' : hoy,
+    fechaVenta: props.migrar ? '' : hoy.value,
     saldoInicial: '',
     primerCobro: '',
     notas: '',
@@ -31,7 +31,7 @@ const sumaLineas = computed(() => totalLineas(lineas.value));
 // Pedido nuevo: el precio total es SIEMPRE la suma de los productos (para cambiarlo, se cambia el precio de cada uno).
 // Migrar tarjeta: se escribe a mano, como está en el papel.
 const total = computed(() => (props.migrar ? leerMonto(f.precioTotal) : sumaLineas.value || null));
-const patron = ref({ frecuencia: 'SEMANAL', diaSemana: diaSemanaIso(hoy), diasMes: [] });
+const patron = ref({ frecuencia: 'SEMANAL', diaSemana: diaSemanaIso(hoy.value), diasMes: [] });
 const foto = ref(null); // File
 const fotoVista = ref('');
 const enviando = ref(false);

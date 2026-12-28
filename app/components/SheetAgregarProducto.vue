@@ -7,16 +7,16 @@ const props = defineProps({ venta: { type: Object, required: true } });
 const open = defineModel('open', { type: Boolean, default: false });
 const emit = defineEmits(['guardado']);
 const { enviar } = useRegistrar();
-const hoy = hoyLima();
+const hoy = useHoy();
 
-const f = reactive({ producto: null, libre: false, descripcion: '', cantidad: 1, precio: '', cuota: '', fecha: hoy });
+const f = reactive({ producto: null, libre: false, descripcion: '', cantidad: 1, precio: '', cuota: '', fecha: hoy.value });
 const intentado = ref(false);
 const enviando = ref(false);
 
 watch(open, (v) => {
   if (!v) return;
   intentado.value = false;
-  Object.assign(f, { producto: null, libre: false, descripcion: '', cantidad: 1, precio: '', cuota: String(props.venta.cuotaPactada), fecha: hoy });
+  Object.assign(f, { producto: null, libre: false, descripcion: '', cantidad: 1, precio: '', cuota: String(props.venta.cuotaPactada), fecha: hoy.value });
 });
 
 function elegir(p) {
@@ -49,7 +49,7 @@ const errores = computed(() => {
   if (!Number.isInteger(f.cantidad) || f.cantidad < 1) e.cantidad = 'Cantidad mínima 1';
   if (!leerMonto(f.precio)) e.precio = 'Escribe el precio';
   if (!leerMonto(f.cuota)) e.cuota = 'Escribe la cuota';
-  if (!f.fecha || f.fecha > hoy) e.fecha = 'La fecha no puede ser futura';
+  if (!f.fecha || f.fecha > hoy.value) e.fecha = 'La fecha no puede ser futura';
   else if (f.fecha < props.venta.fechaVenta) e.fecha = 'No puede ser antes de la venta';
   return e;
 });

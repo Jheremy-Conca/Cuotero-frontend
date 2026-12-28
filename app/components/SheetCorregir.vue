@@ -4,7 +4,7 @@ const props = defineProps({ tipo: { type: String, required: true }, item: { type
 const open = defineModel('open', { type: Boolean, default: false });
 const emit = defineEmits(['guardado']);
 const { enviar } = useRegistrar();
-const hoy = hoyLima();
+const hoy = useHoy();
 
 const f = reactive({ monto: '', fecha: '', nota: '', resultado: '', fechaPromesa: '' });
 const confirmarBorrar = ref(false);

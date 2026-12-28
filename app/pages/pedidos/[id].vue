@@ -1,9 +1,9 @@
 <script setup>
-import { ArrowLeft, Pencil, ImageOff, CircleAlert, PackagePlus } from '@lucide/vue';
+import { ArrowLeft, Pencil, ImageOff, CircleAlert, PackagePlus, CloudUpload } from '@lucide/vue';
 
 const route = useRoute();
 const { datos: v, cargando, error, desdeCache, guardadoEn, recargar } = useDatos(() => `/ventas/${route.params.id}`);
-const hoy = hoyLima();
+const hoy = useHoy();
 
 const abrirPago = ref(false);
 const abrirSeg = ref(false);
@@ -16,7 +16,11 @@ const agregar = ref(false);
 const verAgregado = ref(false);
 const agregadoElegido = ref(null);
 
-const pedidoAccion = computed(() => v.value && { ventaId: v.value.id, articulo: v.value.articulo, saldo: v.value.cobro.saldo, cuotaPactada: v.value.cuotaPactada, cliente: v.value.cliente });
+const { deVenta } = useCola();
+const pendiente = computed(() => (v.value ? deVenta(v.value.id).pagado : 0));
+const pedidoAccion = computed(
+  () => v.value && { ventaId: v.value.id, articulo: v.value.articulo, saldo: Math.round((v.value.cobro.saldo - pendiente.value) * 100) / 100, cuotaPactada: v.value.cuotaPactada, cliente: v.value.cliente },
+);
 const saldoArranque = computed(() => (v.value ? (v.value.saldoInicial ?? v.value.precioTotal - v.value.inicial) : 0));
 const historial = computed(() => historialPedido(v.value?.pagos, v.value?.agregados));
 const cuenta = computed(() => (v.value ? cuentaPedido(v.value) : null));
@@ -40,8 +44,8 @@ const lineaCobro = computed(() => {
     const desde = c.origen === 'promesa' ? 'prometió pagar' : 'le tocaba';
     return { clase: 'text-destructive', texto: `${textoAtraso(c.diasAtraso)} (${desde} el ${fechaCorta(c.proximoCobro)})` };
   }
-  if (c.origen === 'promesa') return { clase: 'text-warning', texto: `Prometió pagar ${fechaRelativa(c.proximoCobro, hoy)}` };
-  return { clase: 'text-primary', texto: `Próximo cobro ${fechaRelativa(c.proximoCobro, hoy)}` };
+  if (c.origen === 'promesa') return { clase: 'text-warning', texto: `Prometió pagar ${fechaRelativa(c.proximoCobro, hoy.value)}` };
+  return { clase: 'text-primary', texto: `Próximo cobro ${fechaRelativa(c.proximoCobro, hoy.value)}` };
 });
 </script>
 
@@ -80,9 +84,12 @@ const lineaCobro = computed(() => {
             <CircleAlert v-if="v.cobro.categoria === 'atrasado'" class="size-4" />{{ lineaCobro.texto }}
           </p>
           <p v-if="v.cobro.promesa?.nota" class="text-sm text-muted-foreground">“{{ v.cobro.promesa.nota }}”</p>
+          <p v-if="pendiente" class="flex items-center gap-1 rounded-md bg-warning/15 px-2 py-1 text-sm font-medium">
+            <CloudUpload class="size-4" /> Pagó {{ soles(pendiente) }} · por enviar (sin señal)
+          </p>
         </CardContent>
         <CardFooter v-if="v.estado === 'ACTIVA'" class="grid grid-cols-2 gap-2">
-          <Button size="lg" @click="abrirPago = true">Pagó</Button>
+          <Button size="lg" :disabled="pedidoAccion.saldo <= 0" @click="abrirPago = true">Pagó</Button>
           <Button size="lg" variant="outline" @click="abrirSeg = true">No pagó</Button>
         </CardFooter>
       </Card>

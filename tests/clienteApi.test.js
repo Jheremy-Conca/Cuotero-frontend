@@ -99,3 +99,36 @@ test('dos envíos de la cola a la vez no duplican el pago', async () => {
   assert.equal(a, b);
   assert.equal(a.enviados, 1);
 });
+
+test('cada pago lleva una clave única que se repite igual en reintentos y en la cola', async () => {
+  const { f, estado } = fetchFalso();
+  const api = nuevo(f);
+  estado.online = false;
+  await api.enviar('POST', '/ventas/1/pagos', { monto: 50 }, { encolar: true });
+  estado.online = true;
+  await api.procesarCola();
+  const claves = estado.llamadas.map((l) => JSON.parse(l.body).clave);
+  assert.equal(claves.length, 4); // 3 intentos sin señal + envío de la cola
+  assert.ok(claves[0] && claves[0].length >= 8);
+  assert.equal(new Set(claves).size, 1);
+  await api.enviar('POST', '/ventas/1/pagos', { monto: 50 }, { encolar: true });
+  assert.notEqual(JSON.parse(estado.llamadas.at(-1).body).clave, claves[0]);
+});
+
+test('lo que no se encola (editar, crear cliente) no lleva clave', async () => {
+  const { f, estado } = fetchFalso();
+  await nuevo(f).enviar('POST', '/clientes', { nombre: 'X' });
+  assert.equal(JSON.parse(estado.llamadas[0].body).clave, undefined);
+});
+
+test('cerrar sesión borra las copias guardadas pero no los pagos por enviar', async () => {
+  const { f, estado } = fetchFalso();
+  const storage = memoria();
+  const api = nuevo(f, storage);
+  await api.get('/cobranza/hoy');
+  estado.online = false;
+  await api.enviar('POST', '/ventas/1/pagos', { monto: 50 }, { encolar: true });
+  api.limpiarCache();
+  assert.equal(api.enCache('/cobranza/hoy'), null);
+  assert.equal(api.pendientes().length, 1);
+});

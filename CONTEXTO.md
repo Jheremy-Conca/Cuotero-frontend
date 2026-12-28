@@ -23,6 +23,11 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
 - `app/utils/formato.js` — soles, fechas, patrón de cobro (puro, probado).
 - `app/utils/clienteApi.js` — fetch con token, caché de GET y **cola** de registros sin señal (puro, probado).
   La cola tiene candado: nunca enviar dos veces a la vez (duplicaría pagos).
+  Cada registro que se puede encolar (POST con `encolar`) lleva `clave` única: reintentos y envíos desde la cola usan la misma,
+  y la API no lo guarda dos veces. `limpiarCache()` (cerrar sesión) borra solo las copias de GET, nunca la cola ni los rechazados.
+- Pagos en cola se ven en la fila de cobranza y en la ficha ("por enviar") y se descuentan del saldo (`useCola().deVenta`).
+- "Hoy" en pantallas: `useHoy()` (ref; el layout llama `vigilarHoy()` y lo actualiza al volver a la app y cada minuto). No guardar
+  `hoyLima()` en una constante de componente. `useDatos` recarga al cambiar el día, al volver a la app tras 1 min y cuando la cola envía algo.
 - `app/plugins/supabase.client.js` — `$supabase` y `$api`.
 - `app/composables/` — `useDatos` (GET con copia guardada), `useRegistrar` (POST con cola), `useCola`, `useSesion`, `useFoto`, `useAviso`.
 - `app/utils/lineas.js` — líneas de un pedido (producto del catálogo o texto libre): total, errores, `detalles` para la API (puro, probado).

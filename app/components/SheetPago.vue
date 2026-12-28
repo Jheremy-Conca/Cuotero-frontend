@@ -7,9 +7,9 @@ const open = defineModel('open', { type: Boolean, default: false });
 const emit = defineEmits(['registrado']);
 const { enviar } = useRegistrar();
 
-const hoy = hoyLima();
+const hoy = useHoy();
 const monto = ref('');
-const fecha = ref(hoy);
+const fecha = ref(hoy.value);
 const nota = ref('');
 const verMas = ref(false);
 const enviando = ref(false);
@@ -18,7 +18,7 @@ const sugerido = computed(() => (props.pedido ? Math.min(props.pedido.cuotaPacta
 watch(open, (v) => {
   if (v && props.pedido) {
     monto.value = String(sugerido.value);
-    fecha.value = hoy;
+    fecha.value = hoy.value;
     nota.value = '';
     verMas.value = false;
   }
@@ -31,7 +31,7 @@ const error = computed(() => {
   if (valor.value == null || valor.value <= 0) return 'Escribe un monto mayor a 0';
   if (valor.value > props.pedido.saldo) return `No puede ser más que el saldo (${soles(props.pedido.saldo)})`;
   if (!fecha.value) return 'Elige la fecha del pago';
-  if (fecha.value > hoy) return 'La fecha no puede ser futura';
+  if (fecha.value > hoy.value) return 'La fecha no puede ser futura';
   return '';
 });
 const rapidos = computed(() => {

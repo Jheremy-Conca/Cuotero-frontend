@@ -7,6 +7,7 @@ export function useDatos(ruta, { inmediato = true } = {}) {
   const desdeCache = ref(false);
   const guardadoEn = ref(null);
 
+  let ultimaCarga = 0;
   async function recargar() {
     const r = toValue(ruta);
     if (!r) return;
@@ -18,6 +19,7 @@ export function useDatos(ruta, { inmediato = true } = {}) {
     }
     cargando.value = true;
     error.value = null;
+    ultimaCarga = Date.now();
     try {
       const res = await $api.get(r);
       datos.value = res.datos;
@@ -39,6 +41,17 @@ export function useDatos(ruta, { inmediato = true } = {}) {
     } else {
       onMounted(recargar);
     }
+  }
+  if (inmediato) {
+    // Al volver a la app (estuvo en segundo plano más de un minuto) o al cambiar el día: datos frescos
+    const hoy = useHoy();
+    const { envios } = useCola();
+    watch([hoy, envios], () => recargar());
+    const alVolver = () => {
+      if (document.visibilityState === 'visible' && Date.now() - ultimaCarga > 60_000) recargar();
+    };
+    onMounted(() => document.addEventListener('visibilitychange', alVolver));
+    onBeforeUnmount(() => document.removeEventListener('visibilitychange', alVolver));
   }
   return { datos, cargando, error, desdeCache, guardadoEn, recargar };
 }

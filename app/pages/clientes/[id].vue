@@ -4,7 +4,7 @@ import { Phone, MapPin, Pencil, Plus, ChevronRight, ArrowLeft } from '@lucide/vu
 const route = useRoute();
 const { datos: cli, cargando, error, desdeCache, guardadoEn, recargar } = useDatos(() => `/clientes/${route.params.id}`);
 const editar = ref(false);
-const hoy = hoyLima();
+const hoy = useHoy();
 
 const activos = computed(() => cli.value?.ventas.filter((v) => v.estado === 'ACTIVA') ?? []);
 const cerrados = computed(() => cli.value?.ventas.filter((v) => v.estado !== 'ACTIVA') ?? []);
@@ -13,7 +13,7 @@ function textoCobro(v) {
   if (!v.proximoCobro) return '';
   if (v.categoria === 'atrasado') return textoAtraso(v.diasAtraso);
   const pref = v.origen === 'promesa' ? 'Prometió pagar' : 'Próximo cobro';
-  return `${pref} ${fechaRelativa(v.proximoCobro, hoy)}`;
+  return `${pref} ${fechaRelativa(v.proximoCobro, hoy.value)}`;
 }
 </script>
 

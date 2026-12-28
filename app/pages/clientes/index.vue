@@ -61,5 +61,6 @@ watch(pagina, () => window.scrollTo({ top: 0, behavior: 'smooth' }));
     </template>
 
     <BotonRespaldo v-if="!q" class="mt-6" />
+    <CopiasSeguridad v-if="!q" class="mt-3" />
   </div>
 </template>

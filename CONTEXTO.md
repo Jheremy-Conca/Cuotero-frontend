@@ -35,7 +35,7 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
 - `app/utils/excel.js` — arma un .xlsx en el navegador (zip con `fflate`; fechas y montos con formato) (puro, probado).
   Diseño: encabezado verde de la app con filtros, filas alternas, bordes suaves; resaltes por columna o celda
   (`debe` ámbar/rojo, `pagado` verde, `alerta` rojo si > 0); `fijarColumnas`, `color` de pestaña y `activa` (hoja que abre).
-  `app/utils/respaldo.js` — hojas del respaldo a partir de `GET /respaldo`. Botón `BotonRespaldo` al final de `/clientes`
+  `app/utils/respaldo.js` — hojas del respaldo a partir de `GET /respaldo`. Botón `BotonRespaldo` al final de `/clientes`. Debajo, `CopiasSeguridad` (`GET/POST /copias`, `GET /copias/:nombre`): última copia automática, aviso si tiene más de 2 días, descargar anteriores o hacer una ahora (no se cachea)
   ("Descargar Excel"): pide datos frescos (sin caché) y carga el generador solo al tocarlo.
   La hoja "Clientes" es el control por cliente: qué debe, compró, ya pagó, debe, cuota, último pago, próximo cobro, atraso.
 - Pantallas: `/` cobranza de hoy, `/clientes`, `/clientes/:id`, `/pedidos/:id`, `/pedidos/nuevo`, `/migrar`, `/productos` (registro de productos), `/login`.

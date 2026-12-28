@@ -34,7 +34,11 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
   ("Descargar Excel"): pide datos frescos (sin caché) y carga el generador solo al tocarlo.
   La hoja "Clientes" es el control por cliente: qué debe, compró, ya pagó, debe, cuota, último pago, próximo cobro, atraso.
 - Pantallas: `/` cobranza de hoy, `/clientes`, `/clientes/:id`, `/pedidos/:id`, `/pedidos/nuevo`, `/migrar`, `/productos` (registro de productos), `/login`.
-- Pedido nuevo = lista de productos (`LineasPedido` + `BuscadorProducto`); el precio total sigue a la suma hasta que se edita.
+- Pedido nuevo = lista de productos (`LineasPedido` + `BuscadorProducto`); el precio total es **siempre** la suma (no se escribe;
+  para cambiarlo se cambia el precio de cada producto). "Inicial" = lo que dejó hoy; "Precio al contado" es solo referencia.
+  Antes de guardar se ve la cuenta: precio − inicial = debe, cuota y número aproximado de cuotas (`app/utils/cuenta.js`).
+- Editar pedido: con productos, el total sigue a la suma; se puede corregir la inicial. Ficha del pedido: bloque **Cuenta**
+  (precio + agregados − inicial − pagado = debe) con `cuentaPedido`.
   Migrar tarjeta sigue con artículo en texto libre. Productos: solo registro (nombre, categoría, archivar); **sin precio**: el precio varía por cliente y se escribe en cada pedido. **Sin control de stock** por decisión del dueño: no mostrar cantidades ni "almacén/a pedido".
 - "Agregar producto" en la ficha del pedido (`SheetAgregarProducto`): el cliente se lleva otro producto y se suma al mismo pedido.
   Sube el saldo (lo calcula la API), puede subir la cuota; aparece en el historial de pagos como "+ S/ X · Se agregó: …" y se quita

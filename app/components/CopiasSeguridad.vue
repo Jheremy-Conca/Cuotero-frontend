@@ -1,8 +1,9 @@
 <script setup>
-import { ChevronDown, DatabaseBackup, Download, Loader2 } from '@lucide/vue';
+import { ChevronDown, DatabaseBackup, FileDown, FileSpreadsheet, Loader2 } from '@lucide/vue';
 
 // Copias de seguridad: el servidor guarda una cada noche (3:00 a. m.) en un lugar privado.
-// Aquí se ve la última, se descargan las anteriores o se hace una al momento.
+// Aquí se ve la última, se descargan las anteriores (como Excel para leerla, o el archivo para restaurar)
+// o se hace una al momento.
 const { $api } = useNuxtApp();
 const aviso = useAviso();
 const hoy = useHoy();
@@ -10,7 +11,7 @@ const hoy = useHoy();
 const copias = ref(null); // null = cargando / sin datos
 const error = ref('');
 const haciendo = ref(false);
-const bajando = ref('');
+const bajando = ref(''); // "excel:<nombre>" o "json:<nombre>"
 const verTodas = ref(false);
 
 const ultima = computed(() => copias.value?.[0] ?? null);
@@ -19,7 +20,6 @@ const atrasada = computed(() => ultima.value && diferenciaDias(hoy.value, ultima
 const anteriores = computed(() => (copias.value ?? []).slice(0, 10));
 
 const cuando = (c) => `${fechaRelativa(c.fecha, hoy.value)} a las ${c.hora}`;
-const tamaño = (b) => (b == null ? '' : b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
 
 async function cargar() {
   error.value = '';
@@ -55,14 +55,30 @@ async function hacerAhora() {
   }
 }
 
+// Archivo de la copia (para restaurar)
 async function descargar(c) {
   if (bajando.value) return;
-  bajando.value = c.nombre;
+  bajando.value = `json:${c.nombre}`;
   try {
     const { datos } = await $api.enviar('GET', `/copias/${encodeURIComponent(c.nombre)}`);
     bajar(datos.url);
   } catch (e) {
     aviso.error(e?.message || 'No se pudo descargar la copia.');
+  } finally {
+    bajando.value = '';
+  }
+}
+
+// Excel con las cuentas como estaban el día de esa copia
+async function descargarExcel(c) {
+  if (bajando.value) return;
+  bajando.value = `excel:${c.nombre}`;
+  try {
+    const { datos } = await $api.enviar('GET', `/copias/${encodeURIComponent(c.nombre)}/respaldo`);
+    await descargarExcelRespaldo(datos, `cuotero-copia-${c.fecha}-${c.hora.replace(':', '')}.xlsx`);
+    aviso.ok(`Excel del ${fechaMedia(c.fecha)} descargado. Búscalo en Descargas.`);
+  } catch (e) {
+    aviso.error(e?.message || 'No se pudo armar el Excel de esa copia.');
   } finally {
     bajando.value = '';
   }
@@ -104,17 +120,24 @@ onMounted(cargar);
         <ChevronDown class="size-4 transition-transform" :class="verTodas && 'rotate-180'" />
       </button>
       <ul v-if="verTodas" class="divide-y text-sm">
-        <li v-for="c in anteriores" :key="c.nombre" class="flex items-center gap-2 py-2">
+        <li v-for="c in anteriores" :key="c.nombre" class="flex items-center gap-1 py-2">
           <span class="flex-1">{{ fechaMedia(c.fecha) }} · {{ c.hora }}</span>
-          <span class="text-xs text-muted-foreground">{{ tamaño(c.bytes) }}</span>
-          <Button size="icon" variant="ghost" :aria-label="`Descargar copia del ${fechaMedia(c.fecha)}`" :disabled="!!bajando" @click="descargar(c)">
-            <Loader2 v-if="bajando === c.nombre" class="animate-spin" />
-            <Download v-else />
+          <Button size="sm" variant="outline" :aria-label="`Excel de la copia del ${fechaMedia(c.fecha)}`" :disabled="!!bajando" @click="descargarExcel(c)">
+            <Loader2 v-if="bajando === `excel:${c.nombre}`" class="animate-spin" />
+            <FileSpreadsheet v-else />
+            Excel
+          </Button>
+          <Button size="icon" variant="ghost" :aria-label="`Archivo para restaurar del ${fechaMedia(c.fecha)}`" :disabled="!!bajando" @click="descargar(c)">
+            <Loader2 v-if="bajando === `json:${c.nombre}`" class="animate-spin" />
+            <FileDown v-else />
           </Button>
         </li>
       </ul>
     </template>
 
-    <p class="mt-3 text-xs text-muted-foreground">Las fotos de las tarjetas no van en la copia: siguen guardadas aparte.</p>
+    <p class="mt-3 text-xs text-muted-foreground">
+      <span class="font-medium">Excel</span>: las cuentas de cada cliente como estaban ese día.
+      El otro botón baja el archivo para restaurar. Las fotos de las tarjetas no van en la copia.
+    </p>
   </div>
 </template>

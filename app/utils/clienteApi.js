@@ -22,6 +22,8 @@ const CLAVE_CACHE = 'cuotero:cache:';
 const CLAVE_COLA = 'cuotero:cola';
 const CLAVE_FALLIDOS = 'cuotero:fallidos';
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+const nuevaClave = () =>
+  globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 
 export function crearClienteApi({ baseUrl, obtenerToken, fetch: f = globalThis.fetch, storage, timeoutMs = 15000, esperasReintento = [800, 2000], onNoAutorizado }) {
   const leer = (k, def) => {
@@ -125,6 +127,9 @@ export function crearClienteApi({ baseUrl, obtenerToken, fetch: f = globalThis.f
 
     // -> { datos } o { encolado: true } si no hubo señal y encolar = true
     async enviar(metodo, ruta, body, { encolar = false, descripcion = '' } = {}) {
+      // Pagos y seguimientos llevan un código único: si el servidor lo recibe dos veces
+      // (respuesta perdida, reintento, envío desde la cola), lo guarda una sola vez.
+      if (encolar && metodo === 'POST' && body && !body.clave) body = { ...body, clave: nuevaClave() };
       try {
         return { datos: await conReintentos(() => pedir(metodo, ruta, body)) };
       } catch (e) {
@@ -157,10 +162,11 @@ export function crearClienteApi({ baseUrl, obtenerToken, fetch: f = globalThis.f
       return procesando;
     },
 
+    // Borra las copias guardadas. La cola y los rechazados se conservan: son pagos que aún no llegan.
     limpiarCache() {
       for (let i = storage.length - 1; i >= 0; i--) {
         const k = storage.key(i);
-        if (k?.startsWith('cuotero:')) storage.removeItem(k);
+        if (k?.startsWith(CLAVE_CACHE)) storage.removeItem(k);
       }
     },
   };

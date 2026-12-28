@@ -5,6 +5,10 @@ const route = useRoute();
 const { salir } = useSesion();
 const { pendientes, fallidos, enLinea, procesar, refrescar, descartar } = useCola();
 const aviso = useAviso();
+vigilarHoy();
+
+// Cerrar sesión pide confirmar (el botón está junto a "por enviar"). La cola no se borra.
+const confirmarSalida = ref(false);
 
 const tabs = [
   { to: '/', label: 'Cobrar', icono: CalendarCheck, activo: (p) => p === '/' },
@@ -51,7 +55,7 @@ onBeforeUnmount(() => clearInterval(intervalo));
       >
         <RefreshCw class="size-3.5" /> {{ pendientes.length }} por enviar
       </button>
-      <button class="ml-auto rounded-full p-2 hover:bg-white/10" aria-label="Cerrar sesión" @click="salir">
+      <button class="ml-auto rounded-full p-2 hover:bg-white/10" aria-label="Cerrar sesión" @click="confirmarSalida = true">
         <LogOut class="size-5" />
       </button>
     </header>
@@ -65,6 +69,22 @@ onBeforeUnmount(() => clearInterval(intervalo));
         </AlertDescription>
       </Alert>
     </div>
+
+    <Sheet v-model:open="confirmarSalida">
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>¿Cerrar sesión?</SheetTitle>
+          <SheetDescription v-if="pendientes.length">
+            Tienes {{ pendientes.length }} registro(s) guardados sin señal. No se borran: se enviarán cuando vuelvas a entrar.
+          </SheetDescription>
+          <SheetDescription v-else>Tendrás que escribir tu correo y contraseña para volver a entrar.</SheetDescription>
+        </SheetHeader>
+        <div class="grid gap-2 px-4 pb-4">
+          <Button size="xl" variant="destructive" @click="(confirmarSalida = false), salir()">Cerrar sesión</Button>
+          <Button size="xl" variant="outline" @click="confirmarSalida = false">Seguir aquí</Button>
+        </div>
+      </SheetContent>
+    </Sheet>
 
     <main class="flex-1 px-4 pt-4 pb-28">
       <slot />

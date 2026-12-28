@@ -28,6 +28,7 @@ PWA de Comercial "Flores" (Carabayllo, Lima) para cobrar en la calle, con una ma
 - [Qué resuelve](#qué-resuelve)
 - [Pantallas](#pantallas)
 - [Respaldo en Excel](#respaldo-en-excel)
+- [Copia de seguridad](#copia-de-seguridad)
 - [Cómo está hecha](#cómo-está-hecha)
 - [Desarrollo](#desarrollo)
 - [Despliegue en Cloudflare Pages](#despliegue-en-cloudflare-pages)
@@ -44,6 +45,7 @@ Las ventas a cuotas se anotaban en tarjetas de papel. Cuotero las reemplaza con 
 - Muestra cada pedido **como la tarjeta de papel**: fecha · cuota · saldo.
 - **Funciona sin señal**: muestra lo último guardado y deja en cola los pagos hasta que vuelva la conexión.
 - Descarga **todo el negocio en Excel** para tener un respaldo.
+- Guarda sola una **copia de seguridad completa cada noche** (privada) y avisa si deja de hacerse.
 
 La API (saldo, calendario de cobro, validaciones) está en [`cuotero-backend`](https://github.com/Jheremy-Conca/Cuotero-backend).
 
@@ -93,6 +95,13 @@ La API (saldo, calendario de cobro, validaciones) está en [`cuotero-backend`](h
 
 Encabezado verde con filtros, filas alternas, deuda resaltada en ámbar/rojo, lo pagado en verde y atrasos en rojo.
 Conviene descargarlo cada semana y guardarlo en Drive o en el correo.
+
+## Copia de seguridad
+
+Debajo del Excel, en **Clientes**, la tarjeta *Copia de seguridad* (`app/components/CopiasSeguridad.vue`) muestra la
+última copia automática (la API la hace cada noche a las 3:00 a. m. en un bucket privado). Si la última tiene más de
+2 días avisa en rojo. Permite descargar las copias anteriores o **hacer y descargar una al momento**. Para restaurar
+una copia, ver el README del backend (`npm run db:restaurar`).
 
 ## Cómo está hecha
 

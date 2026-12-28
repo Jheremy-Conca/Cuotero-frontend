@@ -19,7 +19,7 @@ const agregadoElegido = ref(null);
 const pedidoAccion = computed(() => v.value && { ventaId: v.value.id, articulo: v.value.articulo, saldo: v.value.cobro.saldo, cuotaPactada: v.value.cuotaPactada, cliente: v.value.cliente });
 const saldoArranque = computed(() => (v.value ? (v.value.saldoInicial ?? v.value.precioTotal - v.value.inicial) : 0));
 const historial = computed(() => historialPedido(v.value?.pagos, v.value?.agregados));
-const agregadoTotal = computed(() => totalAgregados(v.value?.agregados));
+const cuenta = computed(() => (v.value ? cuentaPedido(v.value) : null));
 const segsRecientes = computed(() => [...(v.value?.seguimientos ?? [])].reverse());
 
 function abrirAgregado(a) {
@@ -126,10 +126,24 @@ const lineaCobro = computed(() => {
           <span class="text-right">{{ solesCorto(saldoArranque) }}</span>
         </div>
       </div>
-      <p class="mb-6 text-xs text-muted-foreground">
-        Precio total {{ soles(v.precioTotal) }}<span v-if="v.precioContado"> · contado {{ soles(v.precioContado) }}</span><span v-if="agregadoTotal">
-        · agregados {{ soles(agregadoTotal) }}</span>. Toca un pago para corregirlo.
-      </p>
+      <p class="mb-4 text-xs text-muted-foreground">Toca un pago para corregirlo.</p>
+
+      <!-- La cuenta completa: cómo se llega al saldo -->
+      <h2 class="mb-2 text-lg font-bold">Cuenta</h2>
+      <div class="mb-6 overflow-hidden rounded-xl border bg-card text-sm">
+        <div v-for="fila in cuenta.filas" :key="fila.texto" class="flex items-center justify-between border-b px-4 py-2.5">
+          <span>{{ fila.texto }}</span>
+          <span class="tabular-nums" :class="fila.signo === '−' ? 'text-primary' : fila.signo === '+' ? 'text-warning' : ''">
+            {{ fila.signo }} {{ soles(fila.monto) }}
+          </span>
+        </div>
+        <div class="flex items-center justify-between bg-muted px-4 py-2.5 font-bold">
+          <span>Debe</span><span class="tabular-nums">{{ soles(cuenta.saldo) }}</span>
+        </div>
+        <p v-if="v.precioContado" class="border-t px-4 py-2 text-xs text-muted-foreground">
+          Precio al contado (referencia): {{ soles(v.precioContado) }}
+        </p>
+      </div>
 
       <h2 class="mb-2 text-lg font-bold">Seguimientos</h2>
       <EstadoVacio v-if="!segsRecientes.length" titulo="Sin seguimientos" texto="Aquí aparecen los intentos de cobro sin pago y las promesas." class="mb-6" />

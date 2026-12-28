@@ -100,7 +100,8 @@ Conviene descargarlo cada semana y guardarlo en Drive o en el correo.
 
 Debajo del Excel, en **Clientes**, la tarjeta *Copia de seguridad* (`app/components/CopiasSeguridad.vue`) muestra la
 última copia automática (la API la hace cada noche a las 3:00 a. m. en un bucket privado). Si la última tiene más de
-2 días avisa en rojo. Permite descargar las copias anteriores o **hacer y descargar una al momento**. Para restaurar
+2 días avisa en rojo. Cada copia guardada se baja como **Excel** (las cuentas de cada cliente como estaban ese día,
+mismas hojas que el respaldo) o como archivo para restaurar. También se puede **hacer y descargar una al momento**. Para restaurar
 una copia, ver el README del backend (`npm run db:restaurar`).
 
 ## Cómo está hecha

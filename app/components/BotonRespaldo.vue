@@ -11,16 +11,8 @@ async function descargar() {
   if (descargando.value) return;
   descargando.value = true;
   try {
-    const [{ datos }, { crearXlsx }] = await Promise.all([$api.enviar('GET', '/respaldo'), import('~/utils/excel.js')]);
-    const blob = new Blob([crearXlsx(hojasRespaldo(datos))], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = nombreRespaldo(datos.fecha);
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    const { datos } = await $api.enviar('GET', '/respaldo');
+    await descargarExcelRespaldo(datos);
     aviso.ok('Respaldo descargado. Búscalo en Descargas.');
   } catch (e) {
     aviso.error(e?.message || 'No se pudo descargar el respaldo. Intenta de nuevo.');

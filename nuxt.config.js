@@ -1,5 +1,5 @@
 // Cuotero web: PWA móvil (SPA) desplegada en Cloudflare Pages.
-import { rm } from 'node:fs/promises';
+import { rm, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -25,16 +25,27 @@ export default defineNuxtConfig({
   // SPA estática en Cloudflare Pages (las variables NUXT_PUBLIC_* se leen al construir)
   nitro: { preset: 'cloudflare_pages_static' },
   hooks: {
-    // Sin 404.html ni _redirects, Cloudflare Pages trata el sitio como SPA:
-    // rutas como /clientes/12 responden 200 con la app.
+    // Se deja el 404.html (la misma app, como 200.html): así Cloudflare Pages responde 404 cuando falta un
+    // archivo de /_app/. Antes (sin 404.html, "modo SPA") respondía la página con 200, y el navegador y la PWA
+    // guardaban esa respuesta como si fuera el archivo: la app quedaba rota con "Failed to fetch dynamically
+    // imported module" aunque se recargara. Las rutas como /clientes/12 responden 404 pero con la app, que
+    // abre bien (y con la PWA instalada ni siquiera se piden a la red).
     'nitro:init'(nitro) {
       nitro.hooks.hook('compiled', async () => {
-        for (const f of ['404.html', '_redirects']) await rm(join(nitro.options.output.publicDir, f), { force: true });
+        await rm(join(nitro.options.output.publicDir, '_redirects'), { force: true });
+        // Por si algo igual queda guardado mal: los archivos se revalidan en vez de "immutable" por un año
+        // (la PWA ya los guarda aparte para funcionar sin señal, así que no se pierde velocidad).
+        const cabeceras = join(nitro.options.output.publicDir, '_headers');
+        const texto = await readFile(cabeceras, 'utf8').catch(() => '');
+        await writeFile(cabeceras, texto.replace(/max-age=\d+, immutable/gi, 'max-age=0, must-revalidate'));
       });
     },
   },
 
   app: {
+    // Antes era /_nuxt/: se cambió para que los navegadores que guardaron una respuesta equivocada
+    // (ver el hook de arriba) pidan direcciones nuevas y se arreglen solos.
+    buildAssetsDir: '/_app/',
     head: {
       htmlAttrs: { lang: 'es-PE' },
       title: 'Cuotero',

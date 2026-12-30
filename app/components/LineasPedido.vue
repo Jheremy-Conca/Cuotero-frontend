@@ -12,11 +12,6 @@ function elegir(l, p) {
   l.libre = false;
   l.descripcion = '';
 }
-function libre(l, texto) {
-  l.producto = null;
-  l.libre = true;
-  l.descripcion = texto;
-}
 function limpiar(l) {
   l.producto = null;
   l.libre = false;
@@ -47,7 +42,7 @@ function quitar(i) {
             <Input v-model="l.descripcion" maxlength="120" placeholder="Ej. Mueble a medida" :aria-label="`Producto ${i + 1}`" />
             <button type="button" class="inline-flex items-center gap-1 text-sm font-medium text-primary" @click="limpiar(l)"><Search class="size-3.5" /> Buscar en el catálogo</button>
           </div>
-          <BuscadorProducto v-else @elegido="(p) => elegir(l, p)" @libre="(t) => libre(l, t)" />
+          <BuscadorProducto v-else @elegido="(p) => elegir(l, p)" />
         </div>
         <Button v-if="lineas.length > 1" type="button" variant="ghost" size="icon" :aria-label="`Quitar producto ${i + 1}`" @click="quitar(i)"><Trash2 /></Button>
       </div>

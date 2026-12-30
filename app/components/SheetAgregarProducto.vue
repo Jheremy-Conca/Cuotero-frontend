@@ -1,5 +1,5 @@
 <script setup>
-import { Minus, Package, Plus, Search, X } from '@lucide/vue';
+import { Minus, Package, Plus, X } from '@lucide/vue';
 
 // El cliente se lleva otro producto y se suma al mismo pedido (como "Saldo cubrecama" en la tarjeta).
 // Sube el saldo; los pagos anteriores no cambian. Opcionalmente sube la cuota.
@@ -9,28 +9,21 @@ const emit = defineEmits(['guardado']);
 const { enviar } = useRegistrar();
 const hoy = useHoy();
 
-const f = reactive({ producto: null, libre: false, descripcion: '', cantidad: 1, precio: '', cuota: '', fecha: hoy.value });
+const f = reactive({ producto: null, descripcion: '', cantidad: 1, precio: '', cuota: '', fecha: hoy.value });
 const intentado = ref(false);
 const enviando = ref(false);
 
 watch(open, (v) => {
   if (!v) return;
   intentado.value = false;
-  Object.assign(f, { producto: null, libre: false, descripcion: '', cantidad: 1, precio: '', cuota: String(props.venta.cuotaPactada), fecha: hoy.value });
+  Object.assign(f, { producto: null, descripcion: '', cantidad: 1, precio: '', cuota: String(props.venta.cuotaPactada), fecha: hoy.value });
 });
 
 function elegir(p) {
   f.producto = p;
-  f.libre = false;
-}
-function libre(texto) {
-  f.producto = null;
-  f.libre = true;
-  f.descripcion = texto;
 }
 function limpiar() {
   f.producto = null;
-  f.libre = false;
   f.descripcion = '';
 }
 function cambiarCantidad(d) {
@@ -45,7 +38,7 @@ const saldoDespues = computed(() => (monto.value ? Math.round((props.venta.cobro
 
 const errores = computed(() => {
   const e = {};
-  if (!f.producto && !f.descripcion.trim()) e.producto = 'Elige un producto o escríbelo';
+  if (!f.producto && !f.descripcion.trim()) e.producto = 'Elige un producto de la lista';
   if (!Number.isInteger(f.cantidad) || f.cantidad < 1) e.cantidad = 'Cantidad mínima 1';
   if (!leerMonto(f.precio)) e.precio = 'Escribe el precio';
   if (!leerMonto(f.cuota)) e.cuota = 'Escribe la cuota';
@@ -90,11 +83,7 @@ async function guardar() {
             <p class="line-clamp-2 min-w-0 flex-1 font-medium leading-snug">{{ f.producto.nombre }}</p>
             <button type="button" class="rounded-full p-1 text-muted-foreground" aria-label="Cambiar producto" @click="limpiar"><X class="size-4" /></button>
           </div>
-          <div v-else-if="f.libre" class="space-y-1">
-            <Input v-model="f.descripcion" maxlength="120" placeholder="Ej. Cubrecama" aria-label="Producto" />
-            <button type="button" class="inline-flex items-center gap-1 text-sm font-medium text-primary" @click="limpiar"><Search class="size-3.5" /> Buscar en el catálogo</button>
-          </div>
-          <BuscadorProducto v-else @elegido="elegir" @libre="libre" />
+          <BuscadorProducto v-else @elegido="elegir" />
           <p v-if="err('producto')" class="text-sm text-destructive">{{ errores.producto }}</p>
         </div>
 

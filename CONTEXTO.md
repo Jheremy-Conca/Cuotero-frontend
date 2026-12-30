@@ -70,4 +70,9 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
 - Estados vacíos y de error claros en español. Sin señal: mostrar lo guardado y encolar pagos/seguimientos.
 - Nunca calcular saldos en el frontend como dato oficial: los da la API (solo previsualizar "saldo después").
 - **NO implementar**: alerta de 3 cuotas, WhatsApp, recibos, roles/multiusuario, mínimo de días entre cobros, intereses.
+- **Saldo para el cliente** (pedido por el dueño, dic 2026): no es un recibo por pago ni un envío por WhatsApp.
+  En la ficha del pedido, "Mandar su saldo al cliente" arma en el celular una imagen PNG (`utils/tarjetaCliente.js` →
+  `utils/imagenTarjeta.js`, canvas sin librerías) como la tarjeta de papel: negocio, cliente, producto, "Debe hoy",
+  cuenta y pagos (fecha · pagó · le falta, últimos 12). La persona la comparte con el menú del teléfono o la guarda.
+  No lleva notas, visitas, promesas, precio al contado ni días de atraso. Desactivado sin señal o con pagos por enviar.
 - Sin datos ni fotos reales en el repo. Sin secretos (solo `NUXT_PUBLIC_*`, que son públicos).

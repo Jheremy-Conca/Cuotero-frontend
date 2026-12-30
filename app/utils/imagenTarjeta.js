@@ -171,7 +171,8 @@ function pintar(ctx, d, dibujar) {
 
   texto(`Actualizado el ${d.hoy}`, ANCHO / 2, (y += 30), { px: 26, color: C.gris, alinear: 'center' });
   texto('Gracias por su preferencia', ANCHO / 2, (y += 44), { px: 28, peso: 600, color: C.verde, alinear: 'center' });
-  return y + 64;
+  // Espacio extra abajo: WhatsApp pone la hora encima de la esquina de la imagen
+  return y + 150;
 }
 
 // Devuelve un Blob PNG con la tarjeta

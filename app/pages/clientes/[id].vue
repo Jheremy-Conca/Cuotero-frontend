@@ -12,7 +12,7 @@ const cerrados = computed(() => cli.value?.ventas.filter((v) => v.estado !== 'AC
 function textoCobro(v) {
   if (!v.proximoCobro) return '';
   if (v.categoria === 'atrasado') return textoAtraso(v.diasAtraso);
-  const pref = v.origen === 'promesa' ? 'Prometió pagar' : 'Próximo cobro';
+  const pref = v.origen === 'promesa' ? 'Prometió pagar' : 'Le toca pagar';
   return `${pref} ${fechaRelativa(v.proximoCobro, hoy.value)}`;
 }
 </script>
@@ -62,12 +62,12 @@ function textoCobro(v) {
         <NuxtLink v-for="v in activos" :key="v.id" :to="`/pedidos/${v.id}`" class="flex items-center gap-3 rounded-xl border bg-card px-4 py-3">
           <div class="min-w-0 flex-1">
             <p class="font-medium">{{ v.articulo }}</p>
-            <p class="text-sm text-muted-foreground">{{ textoPatron(v) }} · cuota {{ solesCorto(v.cuotaPactada) }}</p>
+            <p class="text-sm text-muted-foreground">{{ textoPago(v) }}</p>
             <p class="text-sm" :class="v.categoria === 'atrasado' ? 'font-medium text-destructive' : 'text-muted-foreground'">{{ textoCobro(v) }}</p>
           </div>
           <div class="text-right">
             <p class="font-bold">{{ soles(v.saldo) }}</p>
-            <p class="text-xs text-muted-foreground">saldo</p>
+            <p class="text-xs text-muted-foreground">debe</p>
           </div>
           <ChevronRight class="size-4 text-muted-foreground" />
         </NuxtLink>

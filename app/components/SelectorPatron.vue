@@ -47,7 +47,7 @@ function dia(i, valor) {
       <Input :model-value="modelo.diasMes[0]" type="number" min="1" max="31" inputmode="numeric" class="w-20" aria-label="Primer día" @update:model-value="(v) => dia(0, v)" />
       <span class="text-sm">y</span>
       <Input :model-value="modelo.diasMes[1]" type="number" min="1" max="31" inputmode="numeric" class="w-20" aria-label="Segundo día" @update:model-value="(v) => dia(1, v)" />
-      <span class="text-sm">de c/mes</span>
+      <span class="text-sm">de cada mes</span>
     </div>
 
     <div v-else-if="modelo.frecuencia === 'MENSUAL'" class="flex items-center gap-2">
@@ -56,6 +56,6 @@ function dia(i, valor) {
       <span class="text-sm">de cada mes</span>
     </div>
 
-    <p class="text-sm text-muted-foreground">COB: {{ textoPatron(modelo) }}<span v-if="modelo.diasMes?.some((d) => d > 28)"> (en meses cortos, el último día)</span></p>
+    <p class="text-sm text-muted-foreground">Pagará {{ textoPatron(modelo) }}<span v-if="modelo.diasMes?.some((d) => d > 28)"> (en meses cortos, el último día)</span></p>
   </div>
 </template>

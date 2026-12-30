@@ -62,7 +62,7 @@ function quitar(i) {
           </div>
         </div>
         <div class="space-y-1.5">
-          <Label :for="`ln-precio-${l.clave}`">Precio c/u (S/)</Label>
+          <Label :for="`ln-precio-${l.clave}`">Precio de cada uno (S/)</Label>
           <Input :id="`ln-precio-${l.clave}`" v-model="l.precio" inputmode="decimal" :aria-invalid="props.intentado && !!errores[i]" />
         </div>
       </div>

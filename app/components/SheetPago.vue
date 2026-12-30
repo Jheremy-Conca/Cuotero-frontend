@@ -86,9 +86,9 @@ async function registrar() {
         </div>
 
         <div class="rounded-lg bg-muted px-3 py-2 text-sm">
-          <div class="flex justify-between"><span>Saldo actual</span><span>{{ soles(pedido.saldo) }}</span></div>
+          <div class="flex justify-between"><span>Debe ahora</span><span>{{ soles(pedido.saldo) }}</span></div>
           <div class="flex justify-between font-semibold">
-            <span>Saldo después</span><span>{{ saldoDespues != null && saldoDespues >= 0 ? soles(saldoDespues) : '—' }}</span>
+            <span>Quedará debiendo</span><span>{{ saldoDespues != null && saldoDespues >= 0 ? soles(saldoDespues) : '—' }}</span>
           </div>
           <p v-if="valor && valor < Math.min(pedido.cuotaPactada, pedido.saldo)" class="mt-1 text-xs text-muted-foreground">
             Menos que la cuota ({{ soles(pedido.cuotaPactada) }}). Se anota igual.

@@ -16,10 +16,10 @@ const filtrar = (grupos) => (zona.value ? grupos.filter((g) => (g.cliente.zona |
 const secciones = computed(() => {
   if (!datos.value) return [];
   return [
-    { clave: 'atrasado', titulo: 'Atrasados', corto: 'Atrasados', color: 'text-destructive', grupos: filtrar(lista('atrasados')) },
-    { clave: 'hoy', titulo: 'Toca hoy', corto: 'Toca hoy', color: 'text-primary', grupos: filtrar(lista('tocaHoy')) },
-    { clave: 'promesa', titulo: 'Promesas para hoy', corto: 'Promesas hoy', color: 'text-warning', grupos: filtrar(lista('promesasHoy')) },
-    { clave: 'proxima', titulo: 'Próximas promesas', corto: 'Próximas promesas', color: 'text-sky-700', grupos: filtrar(lista('proximasPromesas')) },
+    { clave: 'atrasado', titulo: 'Atrasados', corto: 'Atrasados', ayuda: 'Ya les tocaba pagar y todavía no pagan.', color: 'text-destructive', grupos: filtrar(lista('atrasados')) },
+    { clave: 'hoy', titulo: 'Les toca hoy', corto: 'Toca hoy', ayuda: 'Hoy es su día de pago.', color: 'text-primary', grupos: filtrar(lista('tocaHoy')) },
+    { clave: 'promesa', titulo: 'Prometieron pagar hoy', corto: 'Prometió hoy', ayuda: 'Dijeron que hoy pagarían.', color: 'text-warning', grupos: filtrar(lista('promesasHoy')) },
+    { clave: 'proxima', titulo: 'Prometieron pagar después', corto: 'Prometió después', ayuda: 'Dijeron que pagarán más adelante. El día que dijeron aparecerán en "Prometió hoy".', color: 'text-sky-700', grupos: filtrar(lista('proximasPromesas')) },
   ];
 });
 // Una sección a la vez (pestañas con los contadores) y paginada: la lista no crece sin fin
@@ -95,6 +95,7 @@ function seguimiento(p) {
     </div>
 
     <template v-else-if="datos">
+      <p class="mb-2 text-sm text-muted-foreground">Toca un cuadro para ver esa lista.</p>
       <div class="mb-3 grid grid-cols-4 gap-1.5 text-center" role="tablist" aria-label="Secciones de la cobranza">
         <button
           v-for="s in secciones"
@@ -108,10 +109,10 @@ function seguimiento(p) {
           @click="seccion = s.clave"
         >
           <span class="text-2xl leading-tight font-bold" :class="s.color">{{ s.grupos.length }}</span>
-          <span class="text-[11px] leading-tight text-muted-foreground">{{ s.corto }}</span>
+          <span class="text-xs leading-tight text-muted-foreground">{{ s.corto }}</span>
         </button>
       </div>
-      <p v-if="total > 0" class="mb-3 text-sm text-muted-foreground">Sugerido por cobrar: <strong class="text-foreground">{{ soles(total) }}</strong></p>
+      <p v-if="total > 0" class="mb-3 text-sm text-muted-foreground">Si todos pagan, hoy cobras <strong class="text-foreground">{{ soles(total) }}</strong></p>
 
       <div v-if="zonas.length > 1" class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
         <Button size="sm" :variant="zona === '' ? 'default' : 'outline'" class="rounded-full" @click="zona = ''">Todas</Button>
@@ -124,9 +125,7 @@ function seguimiento(p) {
         <h2 class="mb-2 flex items-center gap-2 text-lg font-bold" :class="activa.color">
           {{ activa.titulo }} <Badge variant="secondary">{{ activa.grupos.length }}</Badge>
         </h2>
-        <p v-if="activa.clave === 'proxima'" class="mb-3 text-sm text-muted-foreground">
-          Prometieron pagar más adelante. Aparecerán en "Promesas hoy" el día que dijeron.
-        </p>
+        <p class="mb-3 text-sm text-muted-foreground">{{ activa.ayuda }}</p>
 
         <div v-if="conFiltroAviso" class="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Filtrar por último aviso">
           <Button size="sm" :variant="aviso === '' ? 'default' : 'outline'" class="rounded-full" @click="aviso = ''">Todos</Button>

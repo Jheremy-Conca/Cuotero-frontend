@@ -45,7 +45,7 @@ const lineaCobro = computed(() => {
     return { clase: 'text-destructive', texto: `${textoAtraso(c.diasAtraso)} (${desde} el ${fechaCorta(c.proximoCobro)})` };
   }
   if (c.origen === 'promesa') return { clase: 'text-warning', texto: `Prometió pagar ${fechaRelativa(c.proximoCobro, hoy.value)}` };
-  return { clase: 'text-primary', texto: `Próximo cobro ${fechaRelativa(c.proximoCobro, hoy.value)}` };
+  return { clase: 'text-primary', texto: `Le toca pagar ${fechaRelativa(c.proximoCobro, hoy.value)}` };
 });
 </script>
 
@@ -59,7 +59,7 @@ const lineaCobro = computed(() => {
       <div class="mb-3 flex items-start justify-between gap-2">
         <div>
           <h1 class="text-xl leading-tight font-bold">{{ v.articulo }}</h1>
-          <p class="text-sm text-muted-foreground">COB: {{ textoPatron(v) }} · cuota {{ soles(v.cuotaPactada) }}</p>
+          <p class="text-sm text-muted-foreground">{{ textoPago(v) }}</p>
         </div>
         <Button variant="outline" size="icon" aria-label="Editar pedido" @click="editar = true"><Pencil /></Button>
       </div>
@@ -75,10 +75,10 @@ const lineaCobro = computed(() => {
         <CardContent class="space-y-1">
           <div class="flex items-end justify-between">
             <div>
-              <p class="text-sm text-muted-foreground">Saldo</p>
+              <p class="text-sm text-muted-foreground">{{ v.estado === 'ACTIVA' ? 'Le falta pagar' : 'Saldo' }}</p>
               <p class="text-3xl font-bold">{{ soles(v.cobro.saldo) }}</p>
             </div>
-            <Badge :variant="v.estado === 'ACTIVA' ? 'secondary' : v.estado === 'PAGADA' ? 'default' : 'outline'">{{ ESTADOS[v.estado] }}</Badge>
+            <Badge v-if="v.estado !== 'ACTIVA'" :variant="v.estado === 'PAGADA' ? 'default' : 'outline'">{{ ESTADOS[v.estado] }}</Badge>
           </div>
           <p v-if="lineaCobro" class="flex items-center gap-1 font-medium" :class="lineaCobro.clase">
             <CircleAlert v-if="v.cobro.categoria === 'atrasado'" class="size-4" />{{ lineaCobro.texto }}
@@ -102,7 +102,7 @@ const lineaCobro = computed(() => {
       <h2 class="mb-2 text-lg font-bold">Pagos</h2>
       <div class="mb-1 overflow-hidden rounded-xl border bg-card">
         <div class="grid grid-cols-3 border-b bg-muted px-4 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          <span>Fecha</span><span class="text-right">Cuota</span><span class="text-right">Saldo</span>
+          <span>Fecha</span><span class="text-right">Pagó</span><span class="text-right">Le falta</span>
         </div>
         <template v-for="p in historial" :key="`${p.tipo}-${p.id}`">
           <button
@@ -152,8 +152,8 @@ const lineaCobro = computed(() => {
         </p>
       </div>
 
-      <h2 class="mb-2 text-lg font-bold">Seguimientos</h2>
-      <EstadoVacio v-if="!segsRecientes.length" titulo="Sin seguimientos" texto="Aquí aparecen los intentos de cobro sin pago y las promesas." class="mb-6" />
+      <h2 class="mb-2 text-lg font-bold">Visitas sin pago</h2>
+      <EstadoVacio v-if="!segsRecientes.length" titulo="Ninguna todavía" texto="Cuando vayas a cobrar y no pague, aquí queda anotado lo que dijo." class="mb-6" />
       <ol v-else class="mb-6 border-l-2 pl-4">
         <li v-for="s in segsRecientes" :key="s.id" class="relative mb-3">
           <span class="absolute top-1.5 -left-[23px] size-3 rounded-full border-2 border-background" :class="s.resultado === 'PROMETIO_PAGO' ? 'bg-warning' : 'bg-muted-foreground'" />

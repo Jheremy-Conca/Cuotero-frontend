@@ -71,7 +71,7 @@ async function registrar() {
   <Sheet v-model:open="open">
     <SheetContent @open-auto-focus="(e) => e.preventDefault()">
       <SheetHeader>
-        <SheetTitle>Registrar seguimiento</SheetTitle>
+        <SheetTitle>No pagó: ¿qué pasó?</SheetTitle>
         <SheetDescription v-if="pedido">{{ pedido.cliente?.nombre }} · {{ pedido.articulo }}</SheetDescription>
       </SheetHeader>
       <form v-if="pedido" class="space-y-4 px-4" @submit.prevent="registrar">
@@ -115,7 +115,7 @@ async function registrar() {
         </div>
 
         <Button type="submit" size="xl" class="w-full" :disabled="!!error || enviando">
-          {{ enviando ? 'Guardando…' : 'Guardar seguimiento' }}
+          {{ enviando ? 'Guardando…' : 'Guardar' }}
         </Button>
       </form>
     </SheetContent>

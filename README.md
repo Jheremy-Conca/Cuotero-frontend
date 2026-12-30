@@ -71,6 +71,7 @@ La API (saldo, calendario de cobro, validaciones) está en [`cuotero-backend`](h
 | `/` | Cobranza de hoy | Atrasados, toca hoy, promesas para hoy y próximas. Filtro por zona y por último aviso. Total sugerido del día. |
 | `/clientes` | Clientes | Búsqueda por nombre, teléfono o zona; deuda de cada uno; **Descargar Excel** al final. |
 | `/clientes/:id` | Cliente | Datos, pedidos y deuda total. |
+| `/pedidos` | Pedidos | Todos los pedidos con cuadros grandes: deben, atrasados, al día, pagados, recogidos y todos; búsqueda por cliente o producto. |
 | `/pedidos/:id` | Pedido | Saldo, atraso, historial de pagos y productos agregados, seguimientos, foto de la tarjeta, **Agregar producto**. |
 | `/pedidos/nuevo` | Nuevo pedido | Productos del catálogo o texto libre; el total sigue a la suma hasta que se edita. |
 | `/migrar` | Migrar tarjeta | Pasar una tarjeta de papel ya empezada: foto, saldo actual y próximo cobro. |

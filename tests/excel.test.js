@@ -60,8 +60,8 @@ test('hojasRespaldo arma las 7 hojas con textos en español', () => {
   assert.ok(hojas[0].filas.some(([dato, valor]) => dato === 'Ya pagado (S/)' && valor.v === 50 && valor.tipo === 'soles'));
   const p = hojas[2].filas[0];
   assert.equal(p[3], 'Mesa demo + Cubrecama');
-  assert.equal(p[13], 'Viernes (semanal)');
-  assert.equal(p[17], 'Activo');
+  assert.equal(p[13], 'Los viernes');
+  assert.equal(p[17], 'Debe');
   assert.equal(hojas[5].filas[0][3], 'Prometió pagar');
   assert.equal(hojas[6].filas[0][2], 'Archivado');
   assert.equal(nombreRespaldo('2026-12-22'), 'cuotero-respaldo-2026-12-22.xlsx');

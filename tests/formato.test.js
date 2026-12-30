@@ -22,14 +22,16 @@ test('fechas sin horas', () => {
 });
 
 test('patrón como en la tarjeta (COB)', () => {
-  assert.equal(f.textoPatron({ frecuencia: 'SEMANAL', diaSemana: 1 }), 'Lunes (semanal)');
-  assert.equal(f.textoPatron({ frecuencia: 'QUINCENAL', diasMes: [1, 16] }), '01 y 16 de c/mes');
-  assert.equal(f.textoPatron({ frecuencia: 'MENSUAL', diasMes: [30] }), 'El 30 de c/mes');
+  assert.equal(f.textoPatron({ frecuencia: 'SEMANAL', diaSemana: 1 }), 'los lunes');
+  assert.equal(f.textoPatron({ frecuencia: 'SEMANAL', diaSemana: 6 }), 'los sábados');
+  assert.equal(f.textoPatron({ frecuencia: 'QUINCENAL', diasMes: [1, 16] }), 'el 1 y el 16 de cada mes');
+  assert.equal(f.textoPatron({ frecuencia: 'MENSUAL', diasMes: [30] }), 'el 30 de cada mes');
+  assert.equal(f.textoPago({ frecuencia: 'SEMANAL', diaSemana: 3, cuotaPactada: 50 }), 'Paga los miércoles · cuota S/ 50');
 });
 
 test('último seguimiento en una línea', () => {
-  assert.equal(f.textoSeguimiento({ fecha: '2026-12-21', resultado: 'PROMETIO_PAGO', fechaPromesa: '2026-12-31' }), '21/12: prometió pagar el 31/12');
-  assert.equal(f.textoSeguimiento({ fecha: '2026-12-21', resultado: 'NO_RESPONDIO' }), '21/12: no respondió');
+  assert.equal(f.textoSeguimiento({ fecha: '2026-12-21', resultado: 'PROMETIO_PAGO', fechaPromesa: '2026-12-31' }), 'el 21/12 prometió pagar el 31/12');
+  assert.equal(f.textoSeguimiento({ fecha: '2026-12-21', resultado: 'NO_RESPONDIO' }), 'el 21/12 no respondió');
 });
 
 test('leerMonto acepta lo que escribe el usuario', () => {

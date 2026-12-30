@@ -199,7 +199,7 @@ const err = (k) => intentado.value && errores.value[k];
     </section>
 
     <section class="space-y-2">
-      <Label>Día de cobro (COB)</Label>
+      <Label>¿Cada cuánto paga?</Label>
       <SelectorPatron v-model="patron" />
     </section>
 
@@ -213,7 +213,7 @@ const err = (k) => intentado.value && errores.value[k];
         <Label for="p-pc">{{ migrar ? 'Próximo cobro' : 'Primer cobro' }}</Label>
         <Input id="p-pc" v-model="f.primerCobro" type="date" :aria-invalid="!!err('primerCobro')" />
         <p v-if="err('primerCobro')" class="text-sm text-destructive">{{ errores.primerCobro }}</p>
-        <p v-else-if="!migrar" class="text-xs text-muted-foreground">Vacío = según el día de cobro</p>
+        <p v-else-if="!migrar" class="text-xs text-muted-foreground">Si lo dejas vacío, se cobra en su día de pago</p>
       </div>
     </section>
 

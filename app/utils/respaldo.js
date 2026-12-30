@@ -2,6 +2,8 @@
 // Los saldos ya vienen calculados por la API; aquí solo se ordenan columnas y textos.
 import { ESTADOS, RESULTADOS, textoPatron } from './formato.js';
 
+const mayuscula = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+
 const col = (titulo, tipo = 'texto', ancho = 14, resalte) => ({ titulo, tipo, ancho, ...(resalte && { resalte }) });
 // Colores de pestaña: verde (dinero/clientes), ámbar (pedidos), gris (catálogo)
 const VERDE = 'FF1F5E3B';
@@ -111,7 +113,7 @@ export function hojasRespaldo(r) {
         p.pagado,
         p.saldo,
         p.cuotaPactada,
-        textoPatron(p),
+        mayuscula(textoPatron(p)),
         p.primerCobro,
         p.proximoCobro,
         p.diasAtraso || null,

@@ -89,16 +89,25 @@ export function proximoDiaSemana(f, iso) {
   return sumarDias(f, dif);
 }
 
-// COB de la tarjeta: "Lunes", "16 y 01 de c/mes", "El 30 de c/mes"
+// Cuándo paga, en palabras simples: "los lunes", "el 1 y el 16 de cada mes", "el 30 de cada mes"
 export function textoPatron({ frecuencia, diaSemana, diasMes }) {
-  if (frecuencia === 'SEMANAL') return `${DIAS_SEMANA[(diaSemana ?? 1) - 1]} (semanal)`;
-  const dd = (n) => String(n).padStart(2, '0');
+  if (frecuencia === 'SEMANAL') {
+    const dia = DIAS_SEMANA[(diaSemana ?? 1) - 1].toLowerCase();
+    return `los ${dia.endsWith('o') ? `${dia}s` : dia}`;
+  }
   if (frecuencia === 'QUINCENAL') {
     const [a, b] = diasMes?.length === 2 ? diasMes : [1, 16];
-    return `${dd(a)} y ${dd(b)} de c/mes`;
+    return `el ${a} y el ${b} de cada mes`;
   }
-  if (frecuencia === 'MENSUAL') return `El ${dd(diasMes?.[0] ?? 1)} de c/mes`;
+  if (frecuencia === 'MENSUAL') return `el ${diasMes?.[0] ?? 1} de cada mes`;
   return '';
+}
+
+// "Paga los lunes · cuota S/ 50"
+export function textoPago(v) {
+  const cuando = textoPatron(v);
+  const cuota = v.cuotaPactada ? `cuota ${solesCorto(v.cuotaPactada)}` : '';
+  return [cuando && `Paga ${cuando}`, cuota].filter(Boolean).join(' · ');
 }
 
 export const RESULTADOS = {
@@ -107,20 +116,20 @@ export const RESULTADOS = {
   PROMETIO_PAGO: 'Prometió pagar',
 };
 
-// Último seguimiento en una línea: "21/12: prometió pagar el 31/12"
+// Último seguimiento en una línea: "el 21/12 prometió pagar el 31/12"
 export function textoSeguimiento(s) {
   if (!s) return '';
   const cuando = fechaCorta(s.fecha);
-  if (s.resultado === 'PROMETIO_PAGO') return `${cuando}: prometió pagar el ${fechaCorta(s.fechaPromesa)}`;
-  if (s.resultado === 'NO_RESPONDIO') return `${cuando}: no respondió`;
-  return `${cuando}: no pudo, sin fecha`;
+  if (s.resultado === 'PROMETIO_PAGO') return `el ${cuando} prometió pagar el ${fechaCorta(s.fechaPromesa)}`;
+  if (s.resultado === 'NO_RESPONDIO') return `el ${cuando} no respondió`;
+  return `el ${cuando} no pudo pagar y no dio fecha`;
 }
 
 export function textoAtraso(dias) {
   return dias === 1 ? '1 día de atraso' : `${dias} días de atraso`;
 }
 
-export const ESTADOS = { ACTIVA: 'Activo', PAGADA: 'Pagado', RECOGIDA: 'Recogido' };
+export const ESTADOS = { ACTIVA: 'Debe', PAGADA: 'Pagado', RECOGIDA: 'Recogido' };
 
 // Convierte lo que escribe el usuario ("1,450.5", "50") a número con 2 decimales, o null
 export function leerMonto(txt) {

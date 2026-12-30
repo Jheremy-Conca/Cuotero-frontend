@@ -38,7 +38,7 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
   `app/utils/respaldo.js` — hojas del respaldo a partir de `GET /respaldo`. Botón `BotonRespaldo` al final de `/clientes`. Debajo, `CopiasSeguridad` (`GET/POST /copias`, `GET /copias/:nombre`): última copia automática, aviso si tiene más de 2 días, descargar anteriores como Excel (`GET /copias/:nombre/respaldo` → `descargarExcelRespaldo`, mismo generador que `BotonRespaldo`) o como archivo para restaurar, o hacer una ahora (no se cachea)
   ("Descargar Excel"): pide datos frescos (sin caché) y carga el generador solo al tocarlo.
   La hoja "Clientes" es el control por cliente: qué debe, compró, ya pagó, debe, cuota, último pago, próximo cobro, atraso.
-- Pantallas: `/` cobranza de hoy, `/clientes`, `/clientes/:id`, `/pedidos/:id`, `/pedidos/nuevo`, `/migrar`, `/productos` (registro de productos), `/login`.
+- Pantallas: `/` cobranza de hoy, `/clientes`, `/clientes/:id`, `/pedidos` (todos, con filtros), `/pedidos/:id`, `/pedidos/nuevo`, `/migrar`, `/productos` (registro de productos), `/login`.
 - Pedido nuevo = lista de productos (`LineasPedido` + `BuscadorProducto`); el precio total es **siempre** la suma (no se escribe;
   para cambiarlo se cambia el precio de cada producto). "Inicial" = lo que dejó hoy; "Precio al contado" es solo referencia.
   Antes de guardar se ve la cuenta: precio − inicial = debe, cuota y número aproximado de cuotas (`app/utils/cuenta.js`).
@@ -52,6 +52,11 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
 ## Reglas de UI
 - Registrar un pago: ≤ 3 toques sin contar el monto ("Pagó" → "Registrar S/ X"). No abrir el teclado solo.
 - Botones grandes (`size="lg"`/`"xl"`), listas simples, sin tablas anchas. Probar en 320×568.
+- **Lo usa alguien que no usa mucho la tecnología**: palabras de todos los días, no jerga. "Debe / Le falta pagar /
+  Quedará debiendo" (no "saldo"), "Paga los miércoles" (`textoPago`, no "COB" ni "c/mes"), "Le toca pagar", "Visitas sin pago"
+  (no "seguimientos"). Cada lista dice en una línea qué muestra; los filtros son cuadros grandes con número.
+- `/pedidos`: cuadros Deben · Atrasados · Al día · Pagados · Recogidos · Todos + búsqueda (sin tildes), con `GET /ventas`.
+  Filtro y búsqueda en la URL (`?ver=&q=`) para que al volver de un pedido sigan igual.
 - Estados vacíos y de error claros en español. Sin señal: mostrar lo guardado y encolar pagos/seguimientos.
 - Nunca calcular saldos en el frontend como dato oficial: los da la API (solo previsualizar "saldo después").
 - **NO implementar**: alerta de 3 cuotas, WhatsApp, recibos, roles/multiusuario, mínimo de días entre cobros, intereses.

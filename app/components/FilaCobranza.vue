@@ -33,6 +33,7 @@ const ultimo = computed(() =>
         </p>
       </NuxtLink>
       <div class="text-right">
+        <p class="text-xs text-muted-foreground">Cobrar</p>
         <p class="text-lg leading-tight font-bold">{{ soles(grupo.totalSugerido) }}</p>
         <Badge v-if="tipo === 'atrasado'" variant="destructive" class="mt-1">{{ textoAtraso(maxAtraso) }}</Badge>
         <Badge v-else-if="tipo === 'promesa'" variant="warning" class="mt-1">Prometió hoy</Badge>
@@ -41,13 +42,13 @@ const ultimo = computed(() =>
     </CardHeader>
 
     <CardContent class="space-y-3">
-      <p v-if="ultimo" class="text-sm text-muted-foreground">Último: {{ textoSeguimiento(ultimo) }}<span v-if="ultimo.nota"> · “{{ ultimo.nota }}”</span></p>
+      <p v-if="ultimo" class="text-sm text-muted-foreground">Última visita: {{ textoSeguimiento(ultimo) }}<span v-if="ultimo.nota"> · “{{ ultimo.nota }}”</span></p>
 
       <div v-for="p in pedidos" :key="p.ventaId" class="space-y-2" :class="grupo.pedidos.length > 1 && 'rounded-lg border p-2'">
         <NuxtLink :to="`/pedidos/${p.ventaId}`" class="block text-sm">
           <span class="font-medium">{{ p.articulo }}</span>
-          <span class="text-muted-foreground"> · saldo {{ soles(p.saldo) }} · cuota {{ solesCorto(p.cuotaPactada) }}</span>
-          <span v-if="grupo.pedidos.length > 1 && p.diasAtraso" class="text-destructive"> · {{ p.diasAtraso }} d</span>
+          <span class="block text-muted-foreground">Debe {{ soles(p.saldo) }} · cuota {{ solesCorto(p.cuotaPactada) }}</span>
+          <span v-if="grupo.pedidos.length > 1 && p.diasAtraso" class="block text-destructive">{{ textoAtraso(p.diasAtraso) }}</span>
         </NuxtLink>
         <p v-if="p.pendiente" class="flex items-center gap-1 rounded-md bg-warning/15 px-2 py-1 text-sm font-medium">
           <CloudUpload class="size-4" /> Pagó {{ soles(p.pendiente) }} · por enviar (sin señal)
@@ -59,7 +60,7 @@ const ultimo = computed(() =>
       </div>
 
       <a v-if="grupo.cliente.telefono" :href="`tel:${grupo.cliente.telefono}`" class="inline-flex items-center gap-1 text-sm font-medium text-primary">
-        <Phone class="size-4" /> {{ grupo.cliente.telefono }}
+        <Phone class="size-4" /> Llamar: {{ grupo.cliente.telefono }}
       </a>
     </CardContent>
   </Card>

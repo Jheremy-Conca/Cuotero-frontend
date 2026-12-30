@@ -66,7 +66,7 @@ async function guardar() {
     ...(leerMonto(f.cuota) !== props.venta.cuotaPactada && { cuotaPactada: leerMonto(f.cuota) }),
   };
   enviando.value = true;
-  const r = await enviar('POST', `/ventas/${props.venta.id}/agregados`, body, { encolar: false, exito: `Agregado. Saldo: ${soles(saldoDespues.value)}` });
+  const r = await enviar('POST', `/ventas/${props.venta.id}/agregados`, body, { encolar: false, exito: `Agregado. Ahora debe ${soles(saldoDespues.value)}` });
   enviando.value = false;
   if (r) {
     open.value = false;
@@ -108,7 +108,7 @@ async function guardar() {
             </div>
           </div>
           <div class="space-y-1.5">
-            <Label for="ag-precio">Precio c/u (S/)</Label>
+            <Label for="ag-precio">Precio de cada uno (S/)</Label>
             <Input id="ag-precio" v-model="f.precio" inputmode="decimal" :aria-invalid="!!err('precio')" />
             <p v-if="err('precio')" class="text-sm text-destructive">{{ errores.precio }}</p>
           </div>
@@ -128,9 +128,9 @@ async function guardar() {
         </div>
 
         <div class="rounded-lg bg-muted p-3 text-sm">
-          <div class="flex justify-between"><span>Saldo actual</span><span>{{ soles(venta.cobro.saldo) }}</span></div>
+          <div class="flex justify-between"><span>Debe ahora</span><span>{{ soles(venta.cobro.saldo) }}</span></div>
           <div v-if="monto" class="flex justify-between"><span>Se agrega</span><span>+ {{ soles(monto) }}</span></div>
-          <div v-if="saldoDespues != null" class="mt-1 flex justify-between border-t pt-1 font-semibold"><span>Saldo nuevo</span><span>{{ soles(saldoDespues) }}</span></div>
+          <div v-if="saldoDespues != null" class="mt-1 flex justify-between border-t pt-1 font-semibold"><span>Debe en total</span><span>{{ soles(saldoDespues) }}</span></div>
           <p v-if="venta.estado === 'PAGADA'" class="mt-1 text-xs text-muted-foreground">El pedido estaba pagado: vuelve a cobrarse desde la fecha del producto agregado.</p>
         </div>
 

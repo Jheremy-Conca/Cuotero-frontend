@@ -59,6 +59,8 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
 - Letra base 17 px y gris oscuro (`--muted-foreground`) para leer al sol. En Cobrar, zona y "qué pasó" van en la hoja
   "Filtrar" (en pantalla solo lo elegido, con ✕). Nuevo pedido: contado, fechas y notas plegados en "Más opciones".
   Ficha del pedido: "Agregar producto" y "Corregir datos" abajo, en "Otras acciones".
+- `app/error.vue`: pantalla de error propia en español ("Volver a cargar" / "Ir a Cobrar"), sin detalle técnico.
+  Reemplaza la de Nuxt (negra, en inglés). Nuxt ya recarga solo una vez si falta un pedazo tras publicar.
 - Botones grandes (`size="lg"`/`"xl"`), listas simples, sin tablas anchas. Probar en 320×568.
 - **Lo usa alguien que no usa mucho la tecnología**: palabras de todos los días, no jerga. "Debe / Le falta pagar /
   Quedará debiendo" (no "saldo"), "Paga los miércoles" (`textoPago`, no "COB" ni "c/mes"), "Le toca pagar", "Visitas sin pago"

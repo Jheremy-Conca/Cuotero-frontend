@@ -1,5 +1,5 @@
 <script setup>
-import { ArrowLeft, Pencil, ImageOff, CircleAlert, PackagePlus, CloudUpload } from '@lucide/vue';
+import { ArrowLeft, Pencil, ImageOff, CircleAlert, PackagePlus, CloudUpload, Share2 } from '@lucide/vue';
 
 const route = useRoute();
 const { datos: v, cargando, error, desdeCache, guardadoEn, recargar } = useDatos(() => `/ventas/${route.params.id}`);
@@ -13,6 +13,7 @@ const corregirTipo = ref('pago');
 const corregirItem = ref(null);
 const verFoto = ref(false);
 const agregar = ref(false);
+const verSaldo = ref(false);
 const verAgregado = ref(false);
 const agregadoElegido = ref(null);
 
@@ -91,6 +92,17 @@ const lineaCobro = computed(() => {
         </CardFooter>
       </Card>
 
+      <!-- Cuando el cliente pide "una foto de su saldo" (antes se le mostraba la tarjeta de papel) -->
+      <template v-if="v.estado !== 'RECOGIDA'">
+        <Button variant="outline" size="lg" class="mb-1 h-auto w-full justify-start py-3 text-left whitespace-normal" :disabled="!!pendiente || desdeCache" @click="verSaldo = true">
+          <Share2 />
+          <span><span class="block">Mandar su saldo al cliente</span><span class="block text-sm font-normal text-muted-foreground">Una imagen con lo que pagó y lo que le falta</span></span>
+        </Button>
+        <p v-if="pendiente || desdeCache" class="mb-4 text-sm text-muted-foreground">
+          {{ pendiente ? 'Espera a que se envíe el pago para que salga el saldo correcto.' : 'Sin señal: espera a tener internet para que salga el saldo al día.' }}
+        </p>
+        <div v-else class="mb-4" />
+      </template>
 
       <!-- Como la tarjeta de papel: fecha · cuota · saldo -->
       <h2 class="mb-2 text-lg font-bold">Pagos</h2>
@@ -183,6 +195,7 @@ const lineaCobro = computed(() => {
       <SheetSeguimiento v-model:open="abrirSeg" :pedido="pedidoAccion" @registrado="recargar" />
       <SheetEditarPedido v-model:open="editar" :venta="v" @guardado="recargar" />
       <SheetAgregarProducto v-model:open="agregar" :venta="v" @guardado="recargar" />
+      <SheetSaldoCliente v-model:open="verSaldo" :venta="v" />
       <SheetAgregado v-model:open="verAgregado" :item="agregadoElegido" @guardado="recargar" />
       <SheetCorregir v-model:open="corregir" :tipo="corregirTipo" :item="corregirItem" @guardado="recargar" />
 

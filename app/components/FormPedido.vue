@@ -83,9 +83,19 @@ const arranque = computed(() => {
   return resumenArranque({ total: total.value, inicial: leerMonto(f.inicial) ?? 0, cuota, frecuencia: patron.value.frecuencia });
 });
 
+// Lleva la pantalla al primer campo con problema y dice cuál es (en el celular suele quedar fuera de la vista)
+const formulario = ref(null);
+async function irAlError() {
+  await nextTick();
+  const el = formulario.value?.querySelector('.text-destructive, [aria-invalid="true"]');
+  const texto = formulario.value?.querySelector('p.text-destructive')?.textContent?.trim();
+  aviso.error(texto ? `Falta completar: ${texto}` : 'Falta completar un dato: está marcado en rojo');
+  el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 async function guardar(otra = false) {
   intentado.value = true;
-  if (Object.keys(errores.value).length) return aviso.error('Revisa los campos marcados');
+  if (Object.keys(errores.value).length) return irAlError();
   enviando.value = true;
   try {
     let fotoTarjetaUrl = null;
@@ -139,7 +149,7 @@ const err = (k) => intentado.value && errores.value[k];
 </script>
 
 <template>
-  <form class="space-y-5" @submit.prevent="guardar(false)">
+  <form ref="formulario" class="space-y-5" @submit.prevent="guardar(false)">
     <section v-if="migrar" class="space-y-2">
       <Label>Foto de la tarjeta</Label>
       <label class="flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed bg-card text-muted-foreground" :class="fotoVista ? 'p-0' : 'py-8'">

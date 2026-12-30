@@ -26,7 +26,7 @@ export function totalLineas(lineas) {
 // Un mensaje por línea (null si está bien)
 export function erroresLineas(lineas) {
   return lineas.map((l) => {
-    if (!l.producto && !l.descripcion.trim()) return 'Elige un producto o escribe qué es';
+    if (!l.producto && !l.descripcion.trim()) return 'Elige el producto de la lista (o toca "Solo para este pedido")';
     if (!Number.isInteger(l.cantidad) || l.cantidad < 1 || l.cantidad > 999) return 'Cantidad de 1 a 999';
     if (!leerMonto(l.precio)) return 'Escribe el precio';
     return null;

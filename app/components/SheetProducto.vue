@@ -77,7 +77,10 @@ async function cambiarActivo() {
           <Label for="prod-cat">Categoría</Label>
           <Input id="prod-cat" v-model="f.categoria" maxlength="60" placeholder="Ej. Roperos, Colchones" />
         </div>
-        <Button type="submit" size="xl" class="w-full" :disabled="enviando">{{ enviando ? 'Guardando…' : 'Guardar' }}</Button>
+        <!-- Fijo abajo: con el teclado abierto el botón sigue a la vista -->
+        <div class="sticky bottom-0 z-10 -mx-4 bg-background px-4 py-2 shadow-[0_1rem_0_0_var(--background)]">
+          <Button type="submit" size="xl" class="w-full" :disabled="enviando">{{ enviando ? 'Guardando…' : 'Guardar' }}</Button>
+        </div>
         <Button v-if="producto" type="button" variant="ghost" class="w-full" :disabled="enviando" @click="cambiarActivo">
           {{ producto.activo ? 'Archivar (ya no lo vendo)' : 'Volver a activar' }}
         </Button>

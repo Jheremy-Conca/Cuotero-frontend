@@ -91,7 +91,8 @@ onBeforeUnmount(() => clearInterval(intervalo));
       <slot />
     </main>
 
-    <nav class="pb-safe fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-lg border-t bg-card">
+    <!-- Mientras se escribe, la barra se esconde para no tapar la casilla -->
+    <nav class="pb-safe fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-lg border-t bg-card [.teclado-abierto_&]:hidden">
       <NuxtLink
         v-for="t in tabs"
         :key="t.to"

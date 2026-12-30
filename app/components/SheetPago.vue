@@ -1,5 +1,8 @@
 <script setup>
 // Registrar pago: monto libre (sugerido = cuota), fecha visible (hoy, editable), nota opcional. Muestra el saldo resultante.
+// Al guardar no se cierra de golpe: muestra una confirmación grande (pagó, cuánto debe ahora) con el botón "Listo".
+import { CircleCheckBig, CloudUpload } from '@lucide/vue';
+
 const props = defineProps({
   pedido: { type: Object, default: null }, // { ventaId, articulo, saldo, cuotaPactada, cliente }
 });
@@ -13,6 +16,7 @@ const fecha = ref(hoy.value);
 const nota = ref('');
 const verMas = ref(false);
 const enviando = ref(false);
+const hecho = ref(null); // { monto, debe, encolado, nombre }
 
 const sugerido = computed(() => (props.pedido ? Math.min(props.pedido.cuotaPactada, props.pedido.saldo) : 0));
 watch(open, (v) => {
@@ -21,6 +25,7 @@ watch(open, (v) => {
     fecha.value = hoy.value;
     nota.value = '';
     verMas.value = false;
+    hecho.value = null;
   }
 });
 
@@ -47,14 +52,11 @@ async function registrar() {
     'POST',
     `/ventas/${props.pedido.ventaId}/pagos`,
     { monto: valor.value, fecha: fecha.value, nota: nota.value || null },
-    {
-      descripcion: `Pago ${soles(valor.value)} de ${props.pedido.cliente?.nombre ?? ''}`,
-      exito: saldoDespues.value === 0 ? '¡Pago registrado! El pedido quedó pagado.' : `Pago registrado. Saldo: ${soles(saldoDespues.value)}`,
-    },
+    { descripcion: `Pago ${soles(valor.value)} de ${props.pedido.cliente?.nombre ?? ''}`, aviso: false },
   );
   enviando.value = false;
   if (r) {
-    open.value = false;
+    hecho.value = { monto: valor.value, debe: saldoDespues.value, encolado: !!r.encolado, nombre: props.pedido.cliente?.nombre ?? '' };
     emit('registrado', r);
   }
 }
@@ -62,8 +64,18 @@ async function registrar() {
 
 <template>
   <Sheet v-model:open="open">
-    <!-- Sin autofoco: el monto ya viene sugerido y el teclado taparía el botón -->
-    <SheetContent @open-auto-focus="(e) => e.preventDefault()">
+    <SheetContent>
+      <div v-if="hecho" class="flex flex-col items-center px-4 pt-8 pb-4 text-center" role="status">
+        <CloudUpload v-if="hecho.encolado" class="mb-3 size-16 text-warning" />
+        <CircleCheckBig v-else class="mb-3 size-16 text-primary" />
+        <SheetTitle class="text-2xl">{{ hecho.encolado ? 'Pago guardado' : 'Pago registrado' }}</SheetTitle>
+        <SheetDescription class="mt-1 text-base">{{ hecho.nombre }} pagó <strong class="text-foreground">{{ soles(hecho.monto) }}</strong></SheetDescription>
+        <p v-if="hecho.debe === 0" class="mt-4 rounded-xl bg-primary/10 px-4 py-3 text-lg font-semibold text-primary">¡Terminó de pagar este pedido!</p>
+        <p v-else class="mt-4 rounded-xl bg-muted px-4 py-3 text-lg">Ahora debe <strong>{{ soles(hecho.debe) }}</strong></p>
+        <p v-if="hecho.encolado" class="mt-3 text-sm text-muted-foreground">No hay señal. Quedó guardado en el celular y se enviará solo cuando vuelva la señal.</p>
+        <Button size="xl" class="mt-6 w-full" @click="open = false">Listo</Button>
+      </div>
+      <template v-else>
       <SheetHeader>
         <SheetTitle>Registrar pago</SheetTitle>
         <SheetDescription v-if="pedido">{{ pedido.cliente?.nombre }} · {{ pedido.articulo }}</SheetDescription>
@@ -109,6 +121,7 @@ async function registrar() {
         </div>
 
       </form>
+      </template>
     </SheetContent>
   </Sheet>
 </template>

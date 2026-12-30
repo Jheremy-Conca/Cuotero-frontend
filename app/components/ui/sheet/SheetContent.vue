@@ -8,6 +8,13 @@ const props = defineProps({
   class: { type: [String, Array, Object], default: undefined },
   side: { type: String, default: 'bottom' },
 });
+
+// Al abrir NO se pone el cursor en la primera casilla: en el celular eso abre el teclado y tapa el formulario.
+// El foco queda en la hoja (para lectores de pantalla); el teclado sale solo cuando la persona toca una casilla.
+function sinTeclado(e) {
+  e.preventDefault();
+  e.target?.focus?.({ preventScroll: true });
+}
 </script>
 
 <template>
@@ -25,7 +32,9 @@ const props = defineProps({
         side === 'top' && 'data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b',
         side === 'bottom' && 'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 mx-auto max-h-[92dvh] max-w-lg overflow-y-auto rounded-t-2xl border-t pb-safe',
         props.class)"
+      :style="side === 'bottom' ? { bottom: 'var(--teclado, 0px)', maxHeight: 'calc(var(--vv-alto, 100dvh) * 0.92)' } : undefined"
       v-bind="$attrs"
+      @open-auto-focus="sinTeclado"
     >
       <slot />
       <DialogClose

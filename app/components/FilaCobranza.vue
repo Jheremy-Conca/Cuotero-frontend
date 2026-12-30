@@ -25,7 +25,7 @@ const ultimo = computed(() =>
     <CardHeader class="flex items-start justify-between gap-2">
       <NuxtLink :to="`/clientes/${grupo.cliente.id}`" class="min-w-0 flex-1">
         <CardTitle class="flex items-center gap-1 text-base">
-          <span class="truncate">{{ grupo.cliente.nombre }}</span>
+          <span class="break-words">{{ grupo.cliente.nombre }}</span>
           <ChevronRight class="size-4 shrink-0 text-muted-foreground" />
         </CardTitle>
         <p v-if="grupo.cliente.zona" class="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">

@@ -39,7 +39,7 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'es-PE' },
       title: 'Cuotero',
       meta: [
-        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content' },
         { name: 'theme-color', content: '#14532d' },
         { name: 'description', content: 'Cobranza por cuotas de Comercial Flores' },
       ],

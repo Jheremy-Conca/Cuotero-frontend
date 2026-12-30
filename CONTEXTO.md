@@ -50,7 +50,15 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
   tocándolo (`SheetAgregado`). El `articulo` de la API ya incluye lo agregado; para editar se usa `articuloBase`.
 
 ## Reglas de UI
-- Registrar un pago: ≤ 3 toques sin contar el monto ("Pagó" → "Registrar S/ X"). No abrir el teclado solo.
+- Registrar un pago: ≤ 3 toques sin contar el monto ("Pagó" → "Registrar S/ X"); luego una confirmación grande
+  ("Pago registrado · ahora debe S/ X" o "guardado sin señal") con "Listo".
+- **Teclado (se usa en celular)**: ninguna hoja pone el cursor en una casilla al abrirse (`SheetContent` evita el autofoco
+  para todas). `plugins/teclado.client.js` mide el teclado con `visualViewport`: las hojas suben encima (`--teclado`,
+  `--vv-alto`), la casilla enfocada se centra y la barra de abajo se esconde (`html.teclado-abierto`). El viewport usa
+  `interactive-widget=resizes-content`. No usar `autofocus`.
+- Letra base 17 px y gris oscuro (`--muted-foreground`) para leer al sol. En Cobrar, zona y "qué pasó" van en la hoja
+  "Filtrar" (en pantalla solo lo elegido, con ✕). Nuevo pedido: contado, fechas y notas plegados en "Más opciones".
+  Ficha del pedido: "Agregar producto" y "Corregir datos" abajo, en "Otras acciones".
 - Botones grandes (`size="lg"`/`"xl"`), listas simples, sin tablas anchas. Probar en 320×568.
 - **Lo usa alguien que no usa mucho la tecnología**: palabras de todos los días, no jerga. "Debe / Le falta pagar /
   Quedará debiendo" (no "saldo"), "Paga los miércoles" (`textoPago`, no "COB" ni "c/mes"), "Le toca pagar", "Visitas sin pago"

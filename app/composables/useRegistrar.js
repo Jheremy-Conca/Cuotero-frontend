@@ -5,12 +5,13 @@ export function useRegistrar() {
   const cola = useCola();
 
   // Devuelve los datos de la API, { encolado: true } o null si hubo error (ya avisado)
-  async function enviar(metodo, ruta, body, { descripcion, encolar = true, exito } = {}) {
+  // aviso: false = la pantalla muestra su propia confirmación (no se ve el aviso de "sin señal")
+  async function enviar(metodo, ruta, body, { descripcion, encolar = true, exito, aviso: avisar = true } = {}) {
     try {
       const r = await $api.enviar(metodo, ruta, body, { encolar, descripcion });
       if (r.encolado) {
         cola.refrescar();
-        aviso.info('Sin señal: quedó guardado y se enviará solo al volver la conexión.');
+        if (avisar) aviso.info('Sin señal: quedó guardado y se enviará solo al volver la conexión.');
         return { encolado: true };
       }
       if (exito) aviso.ok(exito);

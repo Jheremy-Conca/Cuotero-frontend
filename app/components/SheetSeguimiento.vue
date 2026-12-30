@@ -69,7 +69,7 @@ async function registrar() {
 
 <template>
   <Sheet v-model:open="open">
-    <SheetContent @open-auto-focus="(e) => e.preventDefault()">
+    <SheetContent>
       <SheetHeader>
         <SheetTitle>No pagó: ¿qué pasó?</SheetTitle>
         <SheetDescription v-if="pedido">{{ pedido.cliente?.nombre }} · {{ pedido.articulo }}</SheetDescription>

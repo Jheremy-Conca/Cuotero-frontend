@@ -16,6 +16,11 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
 - `npm run dev` — http://localhost:3000 (necesita la API en `NUXT_PUBLIC_API_URL`).
 - `npm test` — pruebas de utilidades puras con `node --test` (formato, cliente de API/cola offline).
 - `npm run build` — `nuxt generate` → `dist/` (SPA estática con service worker).
+  - Los archivos van en `/_app/` (no `/_nuxt/`) y se publica `404.html` (la misma app): así Cloudflare Pages
+    responde **404** cuando falta un archivo, en vez de la página con 200. Antes, si alguien abría la app justo al
+    publicar, el navegador y la PWA guardaban esa página como si fuera el archivo (con `immutable` por un año) y la
+    app quedaba rota con "Failed to fetch dynamically imported module" aunque se recargara. `_headers` se reescribe
+    a `max-age=0, must-revalidate`. No volver a borrar `404.html` ni a poner `immutable`.
 - `npm run preview` — sirve `dist/` con wrangler (prueba real de la PWA).
 - `npm run deploy` — build + `wrangler pages deploy`.
 

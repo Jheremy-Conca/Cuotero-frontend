@@ -65,7 +65,8 @@ function guardar() {
       <div class="space-y-3 px-4 pb-4">
         <Skeleton v-if="preparando || !url" class="h-96 w-full" />
         <img v-else :src="url" alt="Imagen con el saldo del cliente" class="w-full rounded-xl border shadow-sm">
-        <div class="grid gap-2" :class="puedeCompartir && 'grid-cols-2'">
+        <!-- Uno debajo del otro: lado a lado "Guardar imagen" no entraba en el celular -->
+        <div class="grid gap-2">
           <Button v-if="puedeCompartir" size="lg" class="h-14 text-lg" :disabled="!url" @click="compartir"><Share2 class="size-5" /> Compartir</Button>
           <Button size="lg" :variant="puedeCompartir ? 'outline' : 'default'" class="h-14 text-lg" :disabled="!url" @click="guardar">
             <Download class="size-5" /> Guardar imagen

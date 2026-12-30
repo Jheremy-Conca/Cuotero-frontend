@@ -1,10 +1,10 @@
 <script setup>
-import { Loader2, PackagePlus, Search, Type } from '@lucide/vue';
+import { Loader2, PackagePlus, Search } from '@lucide/vue';
 import { refDebounced } from '@vueuse/core';
 
-// Elegir un producto del catálogo (combobox flotante), usar el texto como línea libre
-// o agregarlo al catálogo en el momento.
-const emit = defineEmits(['elegido', 'libre']);
+// Elegir un producto del catálogo (combobox flotante) o agregarlo al catálogo en el momento.
+// Sin opción "Solo para este pedido": confundía y se tocaba por error (cada producto va al catálogo).
+const emit = defineEmits(['elegido']);
 const { $api } = useNuxtApp();
 const q = ref('');
 const qLento = refDebounced(q, 250);
@@ -42,12 +42,6 @@ function elegir(p) {
   q.value = '';
   emit('elegido', p);
 }
-function libre() {
-  const texto = q.value.trim();
-  abierto.value = false;
-  q.value = '';
-  emit('libre', texto);
-}
 function alCatalogo() {
   abierto.value = false;
   crear.value = true;
@@ -74,12 +68,9 @@ function alCatalogo() {
             </div>
           </ComboboxItem>
           <p v-if="!resultados.length" class="px-3 py-3 text-center text-sm text-muted-foreground">No hay productos con “{{ q.trim() }}”</p>
-          <div class="mt-1 space-y-0.5 border-t pt-1">
+          <div class="mt-1 border-t pt-1">
             <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left font-medium text-primary active:bg-accent" @click="alCatalogo">
               <PackagePlus class="size-4 shrink-0" /> <span class="min-w-0 break-words">Agregar al catálogo</span>
-            </button>
-            <button type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-sm text-muted-foreground active:bg-accent" @click="libre">
-              <Type class="size-4 shrink-0" /> <span class="min-w-0 break-words">Solo para este pedido</span>
             </button>
           </div>
         </template>

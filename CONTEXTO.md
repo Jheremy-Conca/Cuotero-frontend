@@ -80,4 +80,7 @@ Textos en español (Perú). Soles con formato `S/ 1,450.00`. Fechas `YYYY-MM-DD`
   `utils/imagenTarjeta.js`, canvas sin librerías) como la tarjeta de papel: negocio, cliente, producto, "Debe hoy",
   cuenta y pagos (fecha · pagó · le falta, últimos 12). La persona la comparte con el menú del teléfono o la guarda.
   No lleva notas, visitas, promesas, precio al contado ni días de atraso. Desactivado sin señal o con pagos por enviar.
+- **Sin "Solo para este pedido"** (pedido por el dueño, dic 2026): al armar un pedido o agregar un producto solo se
+  elige del catálogo o se usa "Agregar al catálogo". La opción de texto libre confundía y se tocaba por error.
+  Los pedidos viejos que ya tienen un producto escrito a mano se siguen viendo y editando igual.
 - Sin datos ni fotos reales en el repo. Sin secretos (solo `NUXT_PUBLIC_*`, que son públicos).

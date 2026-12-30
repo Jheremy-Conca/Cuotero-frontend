@@ -1,5 +1,5 @@
 <script setup>
-import { PartyPopper, RefreshCw } from '@lucide/vue';
+import { PartyPopper, RefreshCw, SlidersHorizontal, X } from '@lucide/vue';
 
 // Cobranza de hoy: atrasados, toca hoy, promesas para hoy y próximas promesas (agrupados por cliente)
 const { datos, cargando, error, desdeCache, guardadoEn, recargar } = useDatos('/cobranza/hoy');
@@ -34,9 +34,9 @@ const activa = computed(() => {
 // Filtro por el último aviso que sigue en pie (lo calcula la API: pedido.aviso)
 const AVISOS = [
   { valor: 'NO_RESPONDIO', texto: 'No respondió' },
-  { valor: 'SIN_FECHA', texto: 'No pudo, sin fecha' },
+  { valor: 'SIN_FECHA', texto: 'No pudo pagar, sin fecha' },
   { valor: 'PROMESA_INCUMPLIDA', texto: 'Promesa incumplida' },
-  { valor: 'NINGUNO', texto: 'Sin aviso' },
+  { valor: 'NINGUNO', texto: 'Sin visitas anotadas' },
 ];
 const aviso = ref('');
 const tieneAviso = (g, a) => (a === 'NINGUNO' ? g.pedidos.every((p) => !p.aviso) : g.pedidos.some((p) => p.aviso === a));
@@ -60,6 +60,11 @@ watch(pagina, () => document.getElementById('lista-cobranza')?.scrollIntoView({ 
 const deHoy = computed(() => secciones.value.filter((s) => s.clave !== 'proxima'));
 const total = computed(() => deHoy.value.reduce((acc, s) => acc + s.grupos.reduce((a, g) => a + g.totalSugerido, 0), 0));
 const vacio = computed(() => datos.value && deHoy.value.every((s) => !s.grupos.length));
+
+// Filtros (zona y qué pasó la última vez) guardados en una hoja: en pantalla solo el botón y lo elegido
+const verFiltros = ref(false);
+const textoAviso = computed(() => AVISOS.find((x) => x.valor === aviso.value)?.texto ?? '');
+const hayFiltros = computed(() => zonas.value.length > 1 || conFiltroAviso.value);
 
 const pedido = ref(null);
 const abrirPago = ref(false);
@@ -114,9 +119,10 @@ function seguimiento(p) {
       </div>
       <p v-if="total > 0" class="mb-3 text-sm text-muted-foreground">Si todos pagan, hoy cobras <strong class="text-foreground">{{ soles(total) }}</strong></p>
 
-      <div v-if="zonas.length > 1" class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        <Button size="sm" :variant="zona === '' ? 'default' : 'outline'" class="rounded-full" @click="zona = ''">Todas</Button>
-        <Button v-for="z in zonas" :key="z" size="sm" :variant="zona === z ? 'default' : 'outline'" class="rounded-full" @click="zona = z">{{ z }}</Button>
+      <div v-if="hayFiltros" class="mb-4 flex flex-wrap items-center gap-2">
+        <Button variant="outline" @click="verFiltros = true"><SlidersHorizontal /> Filtrar</Button>
+        <Button v-if="zona" variant="secondary" size="sm" class="rounded-full" :aria-label="`Quitar filtro ${zona}`" @click="zona = ''">{{ zona }} <X /></Button>
+        <Button v-if="aviso && conFiltroAviso" variant="secondary" size="sm" class="rounded-full" :aria-label="`Quitar filtro ${textoAviso}`" @click="aviso = ''">{{ textoAviso }} <X /></Button>
       </div>
 
       <EstadoVacio v-if="vacio" :icono="PartyPopper" titulo="No tienes cobros para hoy" :texto="zona ? 'Prueba con otra zona.' : 'Nadie está atrasado ni le toca pagar hoy.'" />
@@ -127,21 +133,6 @@ function seguimiento(p) {
         </h2>
         <p class="mb-3 text-sm text-muted-foreground">{{ activa.ayuda }}</p>
 
-        <div v-if="conFiltroAviso" class="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Filtrar por último aviso">
-          <Button size="sm" :variant="aviso === '' ? 'default' : 'outline'" class="rounded-full" @click="aviso = ''">Todos</Button>
-          <Button
-            v-for="x in avisos"
-            :key="x.valor"
-            size="sm"
-            :variant="aviso === x.valor ? 'default' : 'outline'"
-            class="rounded-full"
-            :disabled="!x.n && aviso !== x.valor"
-            @click="aviso = x.valor"
-          >
-            {{ x.texto }} <span class="opacity-70">{{ x.n }}</span>
-          </Button>
-        </div>
-
         <EstadoVacio v-if="!filtrados.length" titulo="Nadie con ese aviso aquí" texto="Prueba con otro filtro o elige Todos." />
         <div class="space-y-3">
           <FilaCobranza v-for="g in visibles" :key="g.cliente.id" :grupo="g" :tipo="activa.clave" @pagar="pagar" @seguimiento="seguimiento" />
@@ -149,6 +140,42 @@ function seguimiento(p) {
         <Paginador v-model="pagina" :total="filtrados.length" :por-pagina="POR_PAGINA" />
       </section>
     </template>
+
+    <Sheet v-model:open="verFiltros">
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Filtrar</SheetTitle>
+          <SheetDescription>Elige y toca "Ver lista".</SheetDescription>
+        </SheetHeader>
+        <div class="space-y-5 px-4 pb-4">
+          <div v-if="zonas.length > 1" class="space-y-2">
+            <p class="font-semibold">Zona</p>
+            <div class="grid grid-cols-2 gap-2">
+              <Button size="lg" :variant="zona === '' ? 'default' : 'outline'" @click="zona = ''">Todas</Button>
+              <Button v-for="z in zonas" :key="z" size="lg" :variant="zona === z ? 'default' : 'outline'" class="whitespace-normal" @click="zona = z">{{ z }}</Button>
+            </div>
+          </div>
+          <div v-if="conFiltroAviso" class="space-y-2">
+            <p class="font-semibold">¿Qué pasó la última vez?</p>
+            <div class="grid gap-2">
+              <Button size="lg" :variant="aviso === '' ? 'default' : 'outline'" class="justify-between" @click="aviso = ''">Todos</Button>
+              <Button
+                v-for="x in avisos"
+                :key="x.valor"
+                size="lg"
+                :variant="aviso === x.valor ? 'default' : 'outline'"
+                class="justify-between"
+                :disabled="!x.n && aviso !== x.valor"
+                @click="aviso = x.valor"
+              >
+                {{ x.texto }} <span class="opacity-70">{{ x.n }}</span>
+              </Button>
+            </div>
+          </div>
+          <Button size="xl" class="w-full" @click="verFiltros = false">Ver lista ({{ filtrados.length }})</Button>
+        </div>
+      </SheetContent>
+    </Sheet>
 
     <SheetPago v-model:open="abrirPago" :pedido="pedido" @registrado="recargar" />
     <SheetSeguimiento v-model:open="abrirSeg" :pedido="pedido" @registrado="recargar" />

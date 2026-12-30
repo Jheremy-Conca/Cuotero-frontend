@@ -56,12 +56,9 @@ const lineaCobro = computed(() => {
     <Skeleton v-if="!v && cargando" class="h-64 w-full" />
 
     <template v-if="v">
-      <div class="mb-3 flex items-start justify-between gap-2">
-        <div>
-          <h1 class="text-xl leading-tight font-bold">{{ v.articulo }}</h1>
-          <p class="text-sm text-muted-foreground">{{ textoPago(v) }}</p>
-        </div>
-        <Button variant="outline" size="icon" aria-label="Editar pedido" @click="editar = true"><Pencil /></Button>
+      <div class="mb-3">
+        <h1 class="text-xl leading-tight font-bold">{{ v.articulo }}</h1>
+        <p class="text-sm text-muted-foreground">{{ textoPago(v) }}</p>
       </div>
 
       <ul v-if="v.detalles?.length > 1 || v.detalles?.[0]?.cantidad > 1" class="mb-4 divide-y overflow-hidden rounded-xl border bg-card text-sm">
@@ -94,9 +91,6 @@ const lineaCobro = computed(() => {
         </CardFooter>
       </Card>
 
-      <Button v-if="v.estado !== 'RECOGIDA'" variant="outline" size="lg" class="mb-6 w-full" @click="agregar = true">
-        <PackagePlus /> Agregar producto
-      </Button>
 
       <!-- Como la tarjeta de papel: fecha · cuota · saldo -->
       <h2 class="mb-2 text-lg font-bold">Pagos</h2>
@@ -171,6 +165,19 @@ const lineaCobro = computed(() => {
       <EstadoVacio v-else :icono="ImageOff" titulo="Sin foto" :texto="v.fotoTarjetaUrl ? 'La foto no se pudo cargar (sin señal).' : 'Este pedido no tiene foto de tarjeta.'" class="mb-6" />
 
       <p v-if="v.notas" class="mb-6 rounded-lg bg-muted p-3 text-sm whitespace-pre-line">{{ v.notas }}</p>
+
+      <!-- Abajo y aparte: no se tocan por error al cobrar -->
+      <h2 class="mb-2 text-lg font-bold">Otras acciones</h2>
+      <div class="mb-6 grid gap-2">
+        <Button v-if="v.estado !== 'RECOGIDA'" variant="outline" size="lg" class="h-auto justify-start py-3 text-left whitespace-normal" @click="agregar = true">
+          <PackagePlus />
+          <span><span class="block">Agregar producto</span><span class="block text-sm font-normal text-muted-foreground">Se llevó otra cosa y se suma a este pedido</span></span>
+        </Button>
+        <Button variant="outline" size="lg" class="h-auto justify-start py-3 text-left whitespace-normal" @click="editar = true">
+          <Pencil />
+          <span><span class="block">Corregir datos del pedido</span><span class="block text-sm font-normal text-muted-foreground">Cuota, día de pago, precio o si se recogió</span></span>
+        </Button>
+      </div>
 
       <SheetPago v-model:open="abrirPago" :pedido="pedidoAccion" @registrado="recargar" />
       <SheetSeguimiento v-model:open="abrirSeg" :pedido="pedidoAccion" @registrado="recargar" />

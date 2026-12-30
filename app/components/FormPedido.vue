@@ -1,5 +1,5 @@
 <script setup>
-import { Camera, ImagePlus, Loader2 } from '@lucide/vue';
+import { Camera, ChevronDown, ImagePlus, Loader2 } from '@lucide/vue';
 
 // Nuevo pedido o migración de una tarjeta de papel ya iniciada (con saldo actual y próximo cobro)
 const props = defineProps({ migrar: Boolean, clienteInicial: { type: Object, default: null } });
@@ -22,6 +22,11 @@ function vacio() {
     notas: '',
   };
 }
+// Campos que casi nunca se usan (contado, fecha de venta, primer cobro, notas): plegados en "Más opciones".
+// Se abren solos si alguno tiene un error. Al migrar una tarjeta se ven siempre (hacen falta las fechas).
+const masOpciones = ref(false);
+const verOpciones = computed(() => props.migrar || masOpciones.value || ['fechaVenta', 'primerCobro'].some((k) => err(k)));
+
 const cliente = ref(props.clienteInicial);
 watch(() => props.clienteInicial, (c) => c && (cliente.value = c));
 const f = reactive(vacio());
@@ -78,9 +83,19 @@ const arranque = computed(() => {
   return resumenArranque({ total: total.value, inicial: leerMonto(f.inicial) ?? 0, cuota, frecuencia: patron.value.frecuencia });
 });
 
+// Lleva la pantalla al primer campo con problema y dice cuál es (en el celular suele quedar fuera de la vista)
+const formulario = ref(null);
+async function irAlError() {
+  await nextTick();
+  const el = formulario.value?.querySelector('.text-destructive, [aria-invalid="true"]');
+  const texto = formulario.value?.querySelector('p.text-destructive')?.textContent?.trim();
+  aviso.error(texto ? `Falta completar: ${texto}` : 'Falta completar un dato: está marcado en rojo');
+  el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 async function guardar(otra = false) {
   intentado.value = true;
-  if (Object.keys(errores.value).length) return aviso.error('Revisa los campos marcados');
+  if (Object.keys(errores.value).length) return irAlError();
   enviando.value = true;
   try {
     let fotoTarjetaUrl = null;
@@ -134,7 +149,7 @@ const err = (k) => intentado.value && errores.value[k];
 </script>
 
 <template>
-  <form class="space-y-5" @submit.prevent="guardar(false)">
+  <form ref="formulario" class="space-y-5" @submit.prevent="guardar(false)">
     <section v-if="migrar" class="space-y-2">
       <Label>Foto de la tarjeta</Label>
       <label class="flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed bg-card text-muted-foreground" :class="fotoVista ? 'p-0' : 'py-8'">
@@ -185,22 +200,38 @@ const err = (k) => intentado.value && errores.value[k];
         <Input id="p-cuota" v-model="f.cuotaPactada" inputmode="decimal" :aria-invalid="!!err('cuotaPactada')" />
         <p v-if="err('cuotaPactada')" class="text-sm text-destructive">{{ errores.cuotaPactada }}</p>
       </div>
-      <div v-if="!migrar" class="space-y-1.5">
+      <div v-if="!migrar" class="col-span-2 space-y-1.5">
         <Label for="p-inicial">Inicial (S/)</Label>
         <Input id="p-inicial" v-model="f.inicial" inputmode="decimal" placeholder="0" :aria-invalid="!!err('inicial')" />
         <p v-if="err('inicial')" class="text-sm text-destructive">{{ errores.inicial }}</p>
         <p v-else class="text-xs text-muted-foreground">Lo que dejó hoy al llevarse el producto</p>
-      </div>
-      <div class="space-y-1.5">
-        <Label for="p-contado">Precio al contado</Label>
-        <Input id="p-contado" v-model="f.precioContado" inputmode="decimal" placeholder="Opcional" />
-        <p class="text-xs text-muted-foreground">Solo de referencia: no cambia lo que debe</p>
       </div>
     </section>
 
     <section class="space-y-2">
       <Label>¿Cada cuánto paga?</Label>
       <SelectorPatron v-model="patron" />
+    </section>
+
+    <button
+      v-if="!migrar"
+      type="button"
+      class="flex w-full items-center justify-between rounded-xl border bg-card px-4 py-3 text-left"
+      :aria-expanded="verOpciones"
+      @click="masOpciones = !masOpciones"
+    >
+      <span>
+        <span class="block font-semibold">Más opciones</span>
+        <span class="block text-sm text-muted-foreground">Fecha de venta, primer cobro, precio al contado y notas. Casi nunca hace falta.</span>
+      </span>
+      <ChevronDown class="size-5 shrink-0 transition-transform" :class="verOpciones && 'rotate-180'" />
+    </button>
+
+    <template v-if="verOpciones">
+    <section class="space-y-1.5">
+      <Label for="p-contado">Precio al contado (opcional)</Label>
+      <Input id="p-contado" v-model="f.precioContado" inputmode="decimal" placeholder="Opcional" />
+      <p class="text-xs text-muted-foreground">Solo de referencia: no cambia lo que debe</p>
     </section>
 
     <section class="grid grid-cols-2 gap-3">
@@ -228,6 +259,7 @@ const err = (k) => intentado.value && errores.value[k];
       <Label for="p-notas">Notas</Label>
       <Textarea id="p-notas" v-model="f.notas" maxlength="2000" placeholder="Ej. precio a 45 días, referencias de la tarjeta…" />
     </section>
+    </template>
 
     <div v-if="arranque" class="rounded-lg bg-muted px-3 py-2 text-sm" aria-live="polite">
       <p v-if="arranque.error" class="text-destructive">{{ arranque.error }}</p>

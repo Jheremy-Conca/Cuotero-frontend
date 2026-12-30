@@ -108,9 +108,12 @@ async function registrar() {
         </div>
 
         <p v-if="error && monto !== ''" class="text-sm font-medium text-destructive">{{ error }}</p>
-        <Button type="submit" size="xl" class="w-full" :disabled="!!error || enviando">
+        <!-- Fijo abajo: con el teclado abierto el botón sigue a la vista -->
+        <div class="sticky bottom-0 z-10 -mx-4 bg-background px-4 py-2 shadow-[0_1rem_0_0_var(--background)]">
+          <Button type="submit" size="xl" class="w-full" :disabled="!!error || enviando">
           {{ enviando ? 'Guardando…' : `Registrar ${valor ? solesCorto(valor) : 'pago'}` }}
         </Button>
+        </div>
 
         <button v-if="!verMas" type="button" class="text-sm font-medium text-primary underline" @click="verMas = true">
           Agregar nota

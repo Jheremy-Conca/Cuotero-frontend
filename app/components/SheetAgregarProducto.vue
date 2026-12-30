@@ -134,7 +134,10 @@ async function guardar() {
           <p v-if="venta.estado === 'PAGADA'" class="mt-1 text-xs text-muted-foreground">El pedido estaba pagado: vuelve a cobrarse desde la fecha del producto agregado.</p>
         </div>
 
-        <Button type="submit" size="xl" class="w-full" :disabled="enviando">{{ enviando ? 'Guardando…' : 'Agregar al pedido' }}</Button>
+        <!-- Fijo abajo: con el teclado abierto el botón sigue a la vista -->
+        <div class="sticky bottom-0 z-10 -mx-4 bg-background px-4 py-2 shadow-[0_1rem_0_0_var(--background)]">
+          <Button type="submit" size="xl" class="w-full" :disabled="enviando">{{ enviando ? 'Guardando…' : 'Agregar al pedido' }}</Button>
+        </div>
       </form>
     </SheetContent>
   </Sheet>

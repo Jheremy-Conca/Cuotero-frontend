@@ -158,7 +158,10 @@ async function guardar() {
           <Label for="ed-notas">Notas</Label>
           <Textarea id="ed-notas" v-model="f.notas" maxlength="2000" />
         </div>
-        <Button type="submit" size="xl" class="w-full" :disabled="enviando">{{ enviando ? 'Guardando…' : 'Guardar cambios' }}</Button>
+        <!-- Fijo abajo: con el teclado abierto el botón sigue a la vista -->
+        <div class="sticky bottom-0 z-10 -mx-4 bg-background px-4 py-2 shadow-[0_1rem_0_0_var(--background)]">
+          <Button type="submit" size="xl" class="w-full" :disabled="enviando">{{ enviando ? 'Guardando…' : 'Guardar cambios' }}</Button>
+        </div>
       </form>
     </SheetContent>
   </Sheet>

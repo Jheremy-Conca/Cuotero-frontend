@@ -79,7 +79,10 @@ async function borrar() {
           <Label for="cor-nota">Nota</Label>
           <Input id="cor-nota" v-model="f.nota" maxlength="500" />
         </div>
-        <Button type="submit" size="xl" class="w-full" :disabled="enviando">Guardar corrección</Button>
+        <!-- Fijo abajo: con el teclado abierto el botón sigue a la vista -->
+        <div class="sticky bottom-0 z-10 -mx-4 bg-background px-4 py-2 shadow-[0_1rem_0_0_var(--background)]">
+          <Button type="submit" size="xl" class="w-full" :disabled="enviando">Guardar corrección</Button>
+        </div>
         <Button type="button" variant="destructive" size="lg" class="w-full" :disabled="enviando" @click="borrar">
           {{ confirmarBorrar ? `Sí, borrar este ${tipo}` : `Borrar ${tipo}` }}
         </Button>

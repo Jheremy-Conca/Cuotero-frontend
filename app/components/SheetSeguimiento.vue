@@ -114,9 +114,12 @@ async function registrar() {
           <Input id="nota-seg" v-model="nota" maxlength="500" placeholder="Ej. cobra su quincena el 15" />
         </div>
 
-        <Button type="submit" size="xl" class="w-full" :disabled="!!error || enviando">
+        <!-- Fijo abajo: con el teclado abierto el botón sigue a la vista -->
+        <div class="sticky bottom-0 z-10 -mx-4 bg-background px-4 py-2 shadow-[0_1rem_0_0_var(--background)]">
+          <Button type="submit" size="xl" class="w-full" :disabled="!!error || enviando">
           {{ enviando ? 'Guardando…' : 'Guardar' }}
         </Button>
+        </div>
       </form>
     </SheetContent>
   </Sheet>

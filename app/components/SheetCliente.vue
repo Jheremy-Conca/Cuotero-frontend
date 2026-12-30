@@ -110,9 +110,12 @@ async function guardar() {
             </div>
           </AlertDescription>
         </Alert>
-        <Button v-if="!repetido" type="submit" size="xl" class="w-full" :disabled="enviando || !f.nombre.trim()">
+        <!-- Fijo abajo: con el teclado abierto el botón sigue a la vista -->
+        <div v-if="!repetido" class="sticky bottom-0 z-10 -mx-4 bg-background px-4 py-2 shadow-[0_1rem_0_0_var(--background)]">
+          <Button type="submit" size="xl" class="w-full" :disabled="enviando || !f.nombre.trim()">
           {{ enviando ? 'Guardando…' : diferido ? 'Listo' : 'Guardar' }}
         </Button>
+        </div>
       </form>
     </SheetContent>
   </Sheet>
